@@ -282,6 +282,15 @@ select {
   margin-bottom: 2px;
 }
 
+.status-strong.status-showdown {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
 .cal tfoot th {
   width: 110px;
   background: #f0f2f0;

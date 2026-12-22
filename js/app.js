@@ -1,6 +1,6 @@
-import { getWeek, getStatus, fmtOffset, buildScheduleCopy, buildGameEventsCopy } from "./rules.js?v=22";
-import { DAY_MS, WEEK_MS } from "./data.js?v=22";
-import { loadEvents, loadWeekly } from "./store.js?v=22";
+import { getWeek, getStatus, fmtOffset, buildScheduleCopy, buildGameEventsCopy } from "./rules.js?v=23";
+import { DAY_MS, WEEK_MS } from "./data.js?v=23";
+import { loadEvents, loadWeekly } from "./store.js?v=23";
 
 const app = document.getElementById("app");
 
@@ -114,12 +114,6 @@ function activeZone() {
   return state.view === "local" ? myZone : state.zone;
 }
 
-function zoneLabel(id) {
-  if (id === myZone) return `my time (${shortZone(myZone)})`;
-  const found = ZONES.find((z) => z.id === id);
-  return found ? found.label : id;
-}
-
 // Rows are the 7 local dates of the week in the zone.
 // Each event goes to the row of its local date. The name-only Saturday event stays on the last row.
 function buildRows(week, zone) {
@@ -210,7 +204,7 @@ function render() {
       const statusCell =
         i === 0
           ? `<td class="status-col" rowspan="3">
-              <div class="status-strong">${esc(week.showdown)}</div>
+              <div class="status-strong${week.showdownNote ? " status-showdown" : ""}">${esc(week.showdown)}</div>
               <div class="muted small">${esc(weekStatus.diamondShop).replace(/\n/g, "<br>")}</div>
             </td>`
           : "";
@@ -275,7 +269,6 @@ function render() {
           </select>
         </div>
       </div>
-      <p class="muted small">Times and day labels use ${esc(zoneLabel(zone))}. The events column follows the game day (UTC Monday 00:00).</p>
       <p class="legend small">
         <span class="swatch hl-game"></span> Current game day (UTC)
         <span class="swatch hl-local"></span> Today in ${esc(shortZone(zone))}
