@@ -1,7 +1,7 @@
 // Admin card: compare calendar-table events with igel_reminder bot reminders.
 // The bridge link and token stay in this browser only (localStorage).
 
-import { getWeek, weekStartUtc, weekIndex } from "./rules.js?v=27";
+import { getWeek, weekStartUtc, weekIndex } from "./rules.js?v=28";
 import {
   loadEvents,
   loadWeekly,
@@ -10,8 +10,9 @@ import {
   saveWeekOverride,
   loadBridgeSettings,
   saveBridgeSettings,
-} from "./store.js?v=27";
-import { compareWeek, addToWeekly, removeFromWeekly } from "./reminders.js?v=27";
+} from "./store.js?v=28";
+import { compareWeek, addToWeekly, removeFromWeekly } from "./reminders.js?v=28";
+import { BRIDGE_CONFIG } from "./bridge-config.js?v=28";
 
 const KIND_LABEL = {
   hm: "HM",
@@ -343,8 +344,8 @@ function bindCard(el) {
 
 export function initReminderCard() {
   const s = loadBridgeSettings();
-  state.url = s.url;
-  state.token = s.token;
+  state.url = s.url || BRIDGE_CONFIG.url || "";
+  state.token = s.token || BRIDGE_CONFIG.token || "";
 }
 
 export function reminderCardHtmlPublic() {

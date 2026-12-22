@@ -72,8 +72,11 @@ Notes:
 ## 3. Use it in Admin
 
 1. Open `admin.html` on the site.
-2. In **Discord reminders**, enter the Funnel link and the token.
-3. Press **Save**. Admin keeps both in this browser only (localStorage).
+2. The card reads the default link and token from `js/bridge-config.js` in the site.
+   To change them for all devices, edit that file and push.
+   Note: the site is public, so anyone can read that file. The bridge is read-only.
+3. The fields in **Discord reminders** still work: values entered and saved there stay
+   in that browser only (localStorage) and override the file defaults.
 4. The card loads the game week that holds today (Monday 00:00 UTC to Sunday 24:00 UTC).
    Press **Refresh** to load again after changing reminders in Discord.
 

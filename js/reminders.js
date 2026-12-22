@@ -1,7 +1,7 @@
 // Discord reminder card logic: match bot reminders to calendar-table events.
 // Pure functions only; the admin page does the fetching and saving.
 
-import { DAY_MS } from "./data.js?v=27";
+import { DAY_MS } from "./data.js?v=28";
 
 // Message text (keyword map, see PLAN.md) -> reminder kind.
 // kinds: hm, sonic, doa, party, dr, ww, custom, saturday
