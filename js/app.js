@@ -1,6 +1,6 @@
-import { getWeek, getStatus, fmtOffset } from "./rules.js?v=17";
-import { DAY_MS, WEEK_MS } from "./data.js?v=17";
-import { loadEvents, loadWeekly } from "./store.js?v=17";
+import { getWeek, getStatus, fmtOffset } from "./rules.js?v=18";
+import { DAY_MS, WEEK_MS } from "./data.js?v=18";
+import { loadEvents, loadWeekly } from "./store.js?v=18";
 
 const app = document.getElementById("app");
 
@@ -276,6 +276,7 @@ function render() {
       </div>
       <div class="header-actions">
         <a class="btn-link doa-link" href="doa.html">DOA Teams</a>
+        <a class="btn-link doa-link" href="hive-map.html">Hive Map</a>
         <nav class="week-nav" aria-label="Week navigation">
           <button type="button" data-nav="-1">← Prev week</button>
           <button type="button" data-nav="0">This week</button>

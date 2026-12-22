@@ -1,7 +1,7 @@
 // Admin page: edit the special-event table and the DOA Teams list.
 // Demo save: changes stay in this browser (see js/store.js). GitHub login + repo save come later.
 
-import { getWeek, fmtOffset } from "./rules.js?v=17";
+import { getWeek, fmtOffset } from "./rules.js?v=18";
 import {
   loadEvents,
   saveEvents,
@@ -14,8 +14,8 @@ import {
   loadWeekly,
   saveWeekly,
   hasSavedWeekly,
-} from "./store.js?v=17";
-import { validateTeams, normalizeTeams, moveName } from "./doa.js?v=17";
+} from "./store.js?v=18";
+import { validateTeams, normalizeTeams, moveName } from "./doa.js?v=18";
 
 const app = document.getElementById("app");
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
