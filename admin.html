@@ -7,10 +7,25 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <title>LFG Admin — Special Events</title>
-    <link rel="stylesheet" href="css/styles.css?v=28" />
+    <link rel="stylesheet" href="css/styles.css?v=29" />
   </head>
   <body>
     <main id="app"></main>
-    <script type="module" src="js/admin.js?v=28"></script>
+    <div id="admin-gate" class="gate">
+      <form id="admin-gate-form" class="card gate-card">
+        <h2>Admin locked</h2>
+        <p class="muted small">Enter the Admin password to continue.</p>
+        <label>Password
+          <input type="password" id="admin-gate-password" autocomplete="current-password" />
+        </label>
+        <label class="gate-keep">
+          <input type="checkbox" id="admin-gate-keep" /> Keep me unlocked on this device
+        </label>
+        <button type="submit" class="primary">Unlock</button>
+        <p id="admin-gate-msg" class="gate-msg small"></p>
+      </form>
+    </div>
+    <script type="module" src="js/admin-gate.js?v=29"></script>
+    <script type="module" src="js/admin.js?v=29"></script>
   </body>
 </html>

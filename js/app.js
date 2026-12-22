@@ -1,6 +1,6 @@
-import { getWeek, getStatus, fmtOffset, buildScheduleCopy, buildGameEventsCopy, weekIndex, weekStartUtc } from "./rules.js?v=28";
-import { DAY_MS, WEEK_MS } from "./data.js?v=28";
-import { loadEvents, effectiveWeekly } from "./store.js?v=28";
+import { getWeek, getStatus, fmtOffset, buildScheduleCopy, buildGameEventsCopy, weekIndex, weekStartUtc } from "./rules.js?v=29";
+import { DAY_MS, WEEK_MS } from "./data.js?v=29";
+import { loadEvents, effectiveWeekly } from "./store.js?v=29";
 
 const app = document.getElementById("app");
 
