@@ -1,6 +1,6 @@
-import { getWeek, getStatus, fmtOffset, buildScheduleCopy, buildGameEventsCopy, weekIndex, weekStartUtc } from "./rules.js?v=29";
-import { DAY_MS, WEEK_MS } from "./data.js?v=29";
-import { loadEvents, effectiveWeekly } from "./store.js?v=29";
+import { getWeek, getStatus, fmtOffset, buildScheduleCopy, buildGameEventsCopy, weekIndex, weekStartUtc } from "./rules.js?v=30";
+import { DAY_MS, WEEK_MS } from "./data.js?v=30";
+import { loadEvents, effectiveWeekly } from "./store.js?v=30";
 
 const app = document.getElementById("app");
 
@@ -230,9 +230,8 @@ function render() {
 
   const specialHtml = week.specialEvents
     .map((ev) => {
-      return `<li><strong>${esc(ev.name)}</strong> <span class="tag">${esc(ev.rangeLabel)}</span><div class="muted">${esc(
-        specialWhen(ev, zone),
-      )}</div></li>`;
+      const when = ev.lengthDays >= 7 ? "" : `<div class="muted">${esc(specialWhen(ev, zone))}</div>`;
+      return `<li><strong>${esc(ev.name)}</strong>${when}</li>`;
     })
     .join("");
 
