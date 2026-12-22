@@ -1,6 +1,6 @@
 # LFG Event Schedule App — Build Plan
 
-Status: Phase 1 done and reviewed. Phase 2 done: schedule page with time views. Phase 5 admin page started (demo save in the browser only; GitHub login + repo save later). Phase 6 DOA Teams page done: teams and members are edited in the admin page (demo save in this browser).
+Status: Hosted on GitHub Pages at https://lfg713pns.github.io/lfg-event-schedule/ (repo `lfg713pns/lfg-event-schedule`, branch `main`, root folder). Phase 1 done and reviewed. Phase 2 done: schedule page with time views. Phase 5 admin page started (demo save in the browser only; GitHub login + repo save later). Phase 6 DOA Teams page done: teams and members are edited in the admin page (demo save in this browser). Discord reminder review is tabled for after hosting.
 
 ## Confirmed decisions
 
@@ -81,9 +81,10 @@ Admin can pause an event, add an extra event (with its own dates/times), or edit
 
 ## Hosting
 
-- New GitHub account owned by the alliance.
-- GitHub Pages on the free plan (public repo).
-- Old hive map link gets a small "moved" page.
+- DONE: public repo `lfg713pns/lfg-event-schedule`, branch `main`, root folder, GitHub Pages built.
+- Live URL: https://lfg713pns.github.io/lfg-event-schedule/
+- Pages: `index.html` (schedule), `doa.html` (DOA Teams), `admin.html` (Admin).
+- Old hive map link gets a small "moved" page (not built yet).
 - App has no server. All rules run in the browser.
 
 ## Build phases
@@ -101,7 +102,7 @@ Admin can pause an event, add an extra event (with its own dates/times), or edit
 - WK Assignments source spreadsheet: link and the 4 cell references (or publish it to web) when we build Phase 6.
 - Other Alliance Mails cells: park for now. The only remaining mail content is WK Assignments.
 - Admin delegates: they need GitHub accounts. The leader can add them in admin later.
-- Discord link for the `igel_reminder` bot: needs a decision. A static site cannot hold the bot token or stay connected; a small bot server is needed for two-way sync. Waiting for: how the bot sets reminders (Discord Scheduled Events or bot messages), where the bot runs, and whether two-way sync is wanted.
+- Discord link for the `igel_reminder` bot: TABLED until after GitHub hosting. Decisions: bot's `/reminder upcoming channel #event-roll-call count 12` list is the master. Admin only offers **add to calendar** and **remove from calendar**; the leader changes reminders in Discord manually. No automatic sync. Reminder repeats every 2 weeks map to ACE or Off weeks (week parity). Bot runs on leader's desktop PC, always on, with a healthcheck alert. Server ID `1334592722392186943`, `#event-roll-call` channel ID `1334873013614547094`. Because the bot is on a home PC and Admins can use any device, the review needs a bridge reachable from the web (for example a tunnel with a secret token) or a hosted bot. Reminder wording is matched to calendar events with a keyword map; events with no reminder (Party after DOA, Sonic after water wars) get a "no reminder needed" flag.
 
 ## Confirmed
 
