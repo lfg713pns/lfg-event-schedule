@@ -1,6 +1,6 @@
-import { getWeek, getStatus, fmtOffset, buildScheduleCopy } from "./rules.js?v=21";
-import { DAY_MS, WEEK_MS } from "./data.js?v=21";
-import { loadEvents, loadWeekly } from "./store.js?v=21";
+import { getWeek, getStatus, fmtOffset, buildScheduleCopy, buildGameEventsCopy } from "./rules.js?v=22";
+import { DAY_MS, WEEK_MS } from "./data.js?v=22";
+import { loadEvents, loadWeekly } from "./store.js?v=22";
 
 const app = document.getElementById("app");
 
@@ -38,7 +38,7 @@ const ZONE_SHORT = {
 const myZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
 // view: "local" (my time) or "zone" (picked timezone). detailed: first column shows full date-times.
-const state = { anchor: Date.now(), view: "local", zone: ZONES[0].id, detailed: false, copied: false };
+const state = { anchor: Date.now(), view: "local", zone: ZONES[0].id, detailed: false, copied: null };
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -153,14 +153,16 @@ function specialWhen(ev, zone) {
   return `${p(ev.startsAt)} → ${p(ev.endsAt)}`;
 }
 
-async function copySchedule(text) {
+async function copyText(text, which) {
   try {
     await navigator.clipboard.writeText(text);
-    state.copied = true;
+    state.copied = which;
     render();
     setTimeout(() => {
-      state.copied = false;
-      render();
+      if (state.copied === which) {
+        state.copied = null;
+        render();
+      }
     }, 1500);
   } catch (err) {
     console.error("Copy failed", err);
@@ -302,7 +304,8 @@ function render() {
         </table>
       </div>
       <div class="copy-row">
-        <button type="button" id="copy-btn">${state.copied ? "Copied!" : "Copy schedule"}</button>
+        <button type="button" id="copy-btn">${state.copied === "schedule" ? "Copied!" : "Copy schedule"}</button>
+        <button type="button" id="copy-game-btn">${state.copied === "game" ? "Copied!" : "Copy Game Events"}</button>
       </div>
     </section>
 
@@ -320,7 +323,7 @@ function render() {
     btn.addEventListener("click", () => {
       const step = Number(btn.dataset.nav);
       state.anchor = step === 0 ? Date.now() : week.start + step * WEEK_MS;
-      state.copied = false;
+      state.copied = null;
       render();
     });
   });
@@ -328,7 +331,7 @@ function render() {
   app.querySelectorAll("[data-view]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.view = btn.dataset.view;
-      state.copied = false;
+      state.copied = null;
       render();
     });
   });
@@ -336,7 +339,7 @@ function render() {
   const detailBtn = document.getElementById("detail-btn");
   detailBtn.addEventListener("click", () => {
     state.detailed = !state.detailed;
-    state.copied = false;
+    state.copied = null;
     render();
     document.getElementById("detail-btn").focus();
   });
@@ -349,14 +352,16 @@ function render() {
       state.view = "zone";
       state.zone = select.value;
     }
-    state.copied = false;
+    state.copied = null;
     render();
     document.getElementById("zone-select").focus();
   });
 
-  document.getElementById("copy-btn").addEventListener("click", () => copySchedule(buildScheduleCopy(week)));
+  document.getElementById("copy-btn").addEventListener("click", () => copyText(buildScheduleCopy(week), "schedule"));
+  document.getElementById("copy-game-btn").addEventListener("click", () => copyText(buildGameEventsCopy(week), "game"));
 
-  if (state.copied) document.getElementById("copy-btn").focus();
+  if (state.copied === "schedule") document.getElementById("copy-btn").focus();
+  if (state.copied === "game") document.getElementById("copy-game-btn").focus();
 }
 
 render();

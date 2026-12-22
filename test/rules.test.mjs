@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getWeek, getStatus, fmtOffset, weekStartUtc, weekIndex, usDstStatus, buildScheduleCopy } from "../js/rules.js";
+import { getWeek, getStatus, fmtOffset, weekStartUtc, weekIndex, usDstStatus, buildScheduleCopy, buildGameEventsCopy } from "../js/rules.js";
 
 const utc = (y, m, d, h = 0, min = 0) => Date.UTC(y, m - 1, d, h, min);
 
@@ -263,6 +263,28 @@ test("weekly events can be changed: names, water wars, RSS, Showdown, slots", as
   assert.equal(def.days[0].line, "Sun. (12/20) Reset +0:30 HM\nReset +2:00 Sonic");
   assert.equal(def.wwName, "Tundra Tussel");
   assert.equal(def.rss, "Wood");
+});
+
+test("Copy Game Events matches formula N2 + N4:N10", () => {
+  const ace = getWeek(utc(2026, 12, 21));
+  assert.equal(
+    buildGameEventsCopy(ace),
+    [
+      "ACE Events:",
+      "Day1: Hero/Nanoweapon",
+      "Day2: Build&Research",
+      "Day3: Stam,AP,RSS,Sim",
+      "Day4: (BL)/Solider Training",
+      "Day5: (BL)/Bioenhancer&Gear Refiner\n&Mecha Mat.",
+      "Day6: (BL)/Gear&Chip&Module&Cube",
+      "Day7: Build&Research&Train",
+    ].join("\n"),
+  );
+
+  const off = getWeek(utc(2026, 12, 28));
+  const text = buildGameEventsCopy(off);
+  assert.ok(text.startsWith("Improve Might Series Events:\nDay1: Hero/(Joy Spins)\n"));
+  assert.ok(text.endsWith("\nDay7: Chip&Cube"));
 });
 
 test("Copy Schedule matches the sheet formula text and order", () => {

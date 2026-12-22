@@ -10,7 +10,7 @@ import {
   SHOWDOWN_NOTES,
   EVENT_LISTS,
   SPECIAL_EVENTS,
-} from "./data.js?v=21";
+} from "./data.js?v=22";
 
 const UTC_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -216,6 +216,11 @@ export function buildScheduleCopy(week, status = getStatus(week.start)) {
   }
   lines.push("", `Alliance RSS: ${week.rss}`);
   return lines.join("\n");
+}
+
+// Plain text for Copy Game Events, matching the sheet formula N2 + ":" + N4:N10.
+export function buildGameEventsCopy(week) {
+  return [`${week.eventList.title}:`, ...week.eventList.days].join("\n");
 }
 
 // Day-based status cells AA2 (Prison Trial) and AA3 (SV Diamond Shop), using ET dates.
