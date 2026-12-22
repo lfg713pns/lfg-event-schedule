@@ -1,6 +1,6 @@
 # LFG Event Schedule App — Build Plan
 
-Status: Hosted on GitHub Pages at https://lfg713pns.github.io/lfg-event-schedule/ (repo `lfg713pns/lfg-event-schedule`, branch `main`, root folder). Hive Map page added at `hive-map.html` with a "Hive Map" button on the schedule page between "DOA Teams" and "Prev week". Phase 1 done and reviewed. Phase 2 done: schedule page with time views. Phase 5 admin page started (demo save in the browser only; GitHub login + repo save later). Phase 6 DOA Teams page done: teams and members are edited in the admin page (demo save in this browser). Discord reminder review is tabled for after hosting.
+Status: Hosted on GitHub Pages at https://lfg713pns.github.io/lfg-event-schedule/ (repo `lfg713pns/lfg-event-schedule`, branch `main`, root folder). Hive Map page added with a "Hive Map" button on the schedule page between "DOA Teams" and "Prev week". `hive-map.html` is a fixed wrapper with a "← Schedule" button; the map itself lives in `hive-map-content.html`. To update the map later, replace only `hive-map-content.html`. Phase 1 done and reviewed. Phase 2 done: schedule page with time views. Phase 5 admin page started (demo save in the browser only; GitHub login + repo save later). Phase 6 DOA Teams page done: teams and members are edited in the admin page (demo save in this browser). Discord reminder review is tabled for after hosting.
 
 ## Confirmed decisions
 
@@ -83,7 +83,7 @@ Admin can pause an event, add an extra event (with its own dates/times), or edit
 
 - DONE: public repo `lfg713pns/lfg-event-schedule`, branch `main`, root folder, GitHub Pages built.
 - Live URL: https://lfg713pns.github.io/lfg-event-schedule/
-- Pages: `index.html` (schedule), `doa.html` (DOA Teams), `hive-map.html` (Hive Map), `admin.html` (Admin).
+- Pages: `index.html` (schedule), `doa.html` (DOA Teams), `hive-map.html` (Hive Map wrapper with "← Schedule" button), `hive-map-content.html` (map content, loaded in a frame), `admin.html` (Admin).
 - Old hive map link gets a small "moved" page (not built yet).
 - App has no server. All rules run in the browser.
 
