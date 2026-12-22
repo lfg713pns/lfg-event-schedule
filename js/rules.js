@@ -10,7 +10,7 @@ import {
   SHOWDOWN_NOTES,
   EVENT_LISTS,
   SPECIAL_EVENTS,
-} from "./data.js?v=19";
+} from "./data.js?v=20";
 
 const UTC_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 

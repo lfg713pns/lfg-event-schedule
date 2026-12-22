@@ -2,8 +2,8 @@
 // Demo mode: saves to this browser (localStorage). Swap these functions to the GitHub repo save later.
 // The shape of the lists is the same, so only this file must change.
 
-import { SPECIAL_EVENTS, WEEKLY_DEFAULT } from "./data.js?v=19";
-import { DEFAULT_DOA_TEAMS } from "./doa.js?v=19";
+import { SPECIAL_EVENTS, WEEKLY_DEFAULT } from "./data.js?v=20";
+import { DEFAULT_DOA_TEAMS } from "./doa.js?v=20";
 
 const EVENTS_KEY = "lfg-special-events-v1";
 const TEAMS_KEY = "lfg-doa-teams-v1";

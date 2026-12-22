@@ -1,6 +1,6 @@
-import { getWeek, getStatus, fmtOffset } from "./rules.js?v=19";
-import { DAY_MS, WEEK_MS } from "./data.js?v=19";
-import { loadEvents, loadWeekly } from "./store.js?v=19";
+import { getWeek, getStatus, fmtOffset } from "./rules.js?v=20";
+import { DAY_MS, WEEK_MS } from "./data.js?v=20";
+import { loadEvents, loadWeekly } from "./store.js?v=20";
 
 const app = document.getElementById("app");
 
@@ -156,7 +156,7 @@ function specialWhen(ev, zone) {
 function copyText(week, zone) {
   const rows = buildRows(week, zone);
   const lines = [
-    `LFG Event Schedule — Week ${week.week} (${week.mode} week)`,
+    `LFG Event Schedule — ${week.mode} week`,
     `${week.rss} RSS · ${week.showdown} · ${week.wwName}`,
     `Times and day labels use ${zoneLabel(zone)}.`,
     "",
@@ -272,7 +272,7 @@ function render() {
     <header class="top">
       <div>
         <h1>LFG Event Schedule</h1>
-        <p class="muted">Week ${week.week} · ${esc(rangeTitle)}</p>
+        <p class="muted">${esc(rangeTitle)}</p>
       </div>
       <div class="header-actions">
         <a class="btn-link doa-link" href="doa.html">DOA Teams</a>

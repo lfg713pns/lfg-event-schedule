@@ -106,5 +106,6 @@ Admin can pause an event, add an extra event (with its own dates/times), or edit
 
 ## Confirmed
 
+- Week numbers stay in the background logic only. The UI shows no week number. Admin uses dates for event start/end and repeat pattern instead of week-number inputs.
 - `lfg713pns` is the alliance GitHub account.
 - Sunday mail content is fully determined by the B1:B3 formulas; no open questions on notes.

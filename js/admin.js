@@ -1,7 +1,8 @@
 // Admin page: edit the special-event table and the DOA Teams list.
 // Demo save: changes stay in this browser (see js/store.js). GitHub login + repo save come later.
 
-import { getWeek, fmtOffset } from "./rules.js?v=19";
+import { getWeek, fmtOffset } from "./rules.js?v=20";
+import { GAME_EPOCH_UTC, WEEK_MS } from "./data.js?v=20";
 import {
   loadEvents,
   saveEvents,
@@ -14,8 +15,8 @@ import {
   loadWeekly,
   saveWeekly,
   hasSavedWeekly,
-} from "./store.js?v=19";
-import { validateTeams, normalizeTeams, moveName } from "./doa.js?v=19";
+} from "./store.js?v=20";
+import { validateTeams, normalizeTeams, moveName } from "./doa.js?v=20";
 
 const app = document.getElementById("app");
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -43,6 +44,31 @@ function startFields(offsetMinutes) {
   return { day, time: `${pad2(Math.floor(rem / 60))}:${pad2(rem % 60)}` };
 }
 
+function mod(n, m) {
+  return ((n % m) + m) % m;
+}
+
+// Week number -> date input value (the Monday of that week, UTC).
+function weekDateInput(week) {
+  if (week == null) return "";
+  const d = new Date(GAME_EPOCH_UTC + week * WEEK_MS);
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+
+// Date input value (YYYY-MM-DD) -> week number of the week that holds that date.
+function weekFromDateInput(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text || "").trim());
+  if (!m) return null;
+  const ms = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return Math.floor((ms - GAME_EPOCH_UTC) / WEEK_MS);
+}
+
+// Show a date (the Monday of a matching week) for a rotation pattern.
+function rotationAnchorDate(cycle, residue) {
+  const current = getWeek(Date.now()).week;
+  return weekDateInput(current + mod(residue - current, cycle));
+}
+
 function options(list, selected) {
   return list
     .map((item) => `<option value="${esc(item.value)}"${item.value === selected ? " selected" : ""}>${esc(item.label)}</option>`)
@@ -53,7 +79,7 @@ function eventCard(ev, idx) {
   const { day, time } = startFields(ev.offsetMinutes);
   const mode = ev.mode || "Any";
   const cycle = ev.rotation ? ev.rotation.cycle : "";
-  const residue = ev.rotation ? ev.rotation.residue : "";
+  const anchorDate = ev.rotation && cycle ? rotationAnchorDate(cycle, ev.rotation.residue) : "";
   const daySelect = DAY_NAMES.map(
     (label, i) => `<option value="${i}"${i === day ? " selected" : ""}>${label}</option>`,
   ).join("");
@@ -92,14 +118,14 @@ function eventCard(ev, idx) {
       <label>Repeat every N weeks <span class="muted small">(blank = every week)</span>
         <input type="number" data-f="cycle" min="1" step="1" value="${esc(cycle)}" />
       </label>
-      <label>Repeat when week mod N = R
-        <input type="number" data-f="residue" step="1" value="${esc(residue)}" />
+      <label>Pattern date (week of) <span class="muted small">(blank = no repeat pattern)</span>
+        <input type="date" data-f="anchor" value="${esc(anchorDate)}" />
       </label>
-      <label>Applies from week <span class="muted small">(blank = always)</span>
-        <input type="number" data-f="from" step="1" value="${esc(ev.fromWeek ?? "")}" />
+      <label>Applies from week of <span class="muted small">(blank = always)</span>
+        <input type="date" data-f="fromDate" value="${esc(weekDateInput(ev.fromWeek))}" />
       </label>
-      <label>Applies to week <span class="muted small">(blank = no end)</span>
-        <input type="number" data-f="to" step="1" value="${esc(ev.toWeek ?? "")}" />
+      <label>Applies to week of <span class="muted small">(blank = no end)</span>
+        <input type="date" data-f="toDate" value="${esc(weekDateInput(ev.toWeek))}" />
       </label>
       <label class="wide">Note (mail text only, not shown on the page)
         <textarea data-f="note" rows="2">${esc(ev.note || "")}</textarea>
@@ -312,19 +338,19 @@ function weeklyEditorHtml() {
       ${nameField("sat-ACE", "Saturday event (ACE week)", names.saturday.ACE)}
       ${nameField("sat-Off", "Saturday event (Off week)", names.saturday.Off)}
     </div>
-    <h3 class="weekly-group-title">Water Wars names (by week, mod 3)</h3>
+    <h3 class="weekly-group-title">Water Wars names (rotate 1 → 2 → 3)</h3>
     <div class="weekly-names">
-      ${nameField("ww-0", "week mod 3 = 0", names.ww[0])}
-      ${nameField("ww-1", "week mod 3 = 1", names.ww[1])}
-      ${nameField("ww-2", "week mod 3 = 2", names.ww[2])}
+      ${nameField("ww-0", "Name 1", names.ww[0])}
+      ${nameField("ww-1", "Name 2", names.ww[1])}
+      ${nameField("ww-2", "Name 3", names.ww[2])}
     </div>
-    <h3 class="weekly-group-title">RSS names (by week, mod 4)</h3>
+    <h3 class="weekly-group-title">RSS names (rotate 1 → 2 → 3 → 4)</h3>
     <div class="weekly-names">
-      ${names.rss.map((v, i) => nameField(`rss-${i}`, `week mod 4 = ${i}`, v)).join("")}
+      ${names.rss.map((v, i) => nameField(`rss-${i}`, `Name ${i + 1}`, v)).join("")}
     </div>
-    <h3 class="weekly-group-title">Showdown names (by week, mod 3)</h3>
+    <h3 class="weekly-group-title">Showdown names (rotate 1 → 2 → 3)</h3>
     <div class="weekly-names">
-      ${names.showdown.map((v, i) => nameField(`sd-${i}`, `week mod 3 = ${i}`, v)).join("")}
+      ${names.showdown.map((v, i) => nameField(`sd-${i}`, `Name ${i + 1}`, v)).join("")}
     </div>
     <h3 class="weekly-group-title">Weekly time slots</h3>
     <div class="we-preset-bar">
@@ -360,15 +386,15 @@ function collect() {
     const mm = Number(t[1]) || 0;
     const len = Math.max(1, Math.min(7, Math.round(Number(q("len").value) || 1)));
     const cycleRaw = q("cycle").value.trim();
-    const resRaw = q("residue").value.trim();
+    const anchorRaw = q("anchor").value.trim();
     let rotation = null;
     if (cycleRaw !== "") {
       const cycle = Math.max(1, Math.round(Number(cycleRaw) || 1));
-      const residue = resRaw === "" ? 0 : Math.round(Number(resRaw) || 0);
-      rotation = { cycle, residue: ((residue % cycle) + cycle) % cycle };
+      const anchorWeek = weekFromDateInput(anchorRaw);
+      rotation = { cycle, residue: anchorWeek == null ? 0 : mod(anchorWeek, cycle) };
     }
-    const fromRaw = q("from").value.trim();
-    const toRaw = q("to").value.trim();
+    const fromRaw = q("fromDate").value.trim();
+    const toRaw = q("toDate").value.trim();
     out.push({
       id: card.dataset.id || `ev-${Date.now()}-${idx}`,
       name,
@@ -378,8 +404,8 @@ function collect() {
       lengthDays: len,
       note: q("note").value.trim(),
       paused: q("paused").checked,
-      fromWeek: fromRaw === "" ? null : Math.round(Number(fromRaw)),
-      toWeek: toRaw === "" ? null : Math.round(Number(toRaw)),
+      fromWeek: weekFromDateInput(fromRaw),
+      toWeek: weekFromDateInput(toRaw),
     });
   });
   return out;
@@ -395,7 +421,7 @@ function previewText(evList) {
   const thisWeek = getWeek(Date.now(), evList, wk);
   const nextWeek = getWeek(Date.now() + 7 * 86400000, evList, wk);
   const names = (w) => (w.specialEvents.length ? w.specialEvents.map((e) => e.name).join(", ") : "None");
-  return `This week (week ${thisWeek.week}, ${thisWeek.mode}): ${names(thisWeek)} · Next week (week ${nextWeek.week}, ${nextWeek.mode}): ${names(nextWeek)}`;
+  return `This week (${thisWeek.mode}): ${names(thisWeek)} · Next week (${nextWeek.mode}): ${names(nextWeek)}`;
 }
 
 function render() {
@@ -408,7 +434,7 @@ function render() {
     <header class="top">
       <div>
         <h1>Admin — Special Events and DOA Teams</h1>
-        <p class="muted">Edit when the game changes. This week is week ${thisWeek.week} (${esc(thisWeek.mode)} week).</p>
+        <p class="muted">Edit when the game changes. This week: ${esc(thisWeek.mode)} week.</p>
       </div>
       <nav class="week-nav">
         <a class="btn-link" href="doa.html">DOA Teams</a>
@@ -494,7 +520,7 @@ function render() {
       }
       names.add(key);
       if (ev.fromWeek != null && ev.toWeek != null && ev.fromWeek > ev.toWeek) {
-        message = `Event "${ev.name}": "Applies from week" is after "Applies to week".`;
+        message = `Event "${ev.name}": "Applies from week of" is after "Applies to week of".`;
         messageKind = "err";
         render();
         return;
