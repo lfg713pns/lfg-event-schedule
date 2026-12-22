@@ -1,6 +1,6 @@
-import { getWeek, getStatus, fmtOffset } from "./rules.js?v=20";
-import { DAY_MS, WEEK_MS } from "./data.js?v=20";
-import { loadEvents, loadWeekly } from "./store.js?v=20";
+import { getWeek, getStatus, fmtOffset, buildScheduleCopy } from "./rules.js?v=21";
+import { DAY_MS, WEEK_MS } from "./data.js?v=21";
+import { loadEvents, loadWeekly } from "./store.js?v=21";
 
 const app = document.getElementById("app");
 
@@ -151,30 +151,6 @@ function specialWhen(ev, zone) {
     return `${x.weekday}, ${x.month}/${x.day}, ${x.hour}:${x.minute}`;
   };
   return `${p(ev.startsAt)} → ${p(ev.endsAt)}`;
-}
-
-function copyText(week, zone) {
-  const rows = buildRows(week, zone);
-  const lines = [
-    `LFG Event Schedule — ${week.mode} week`,
-    `${week.rss} RSS · ${week.showdown} · ${week.wwName}`,
-    `Times and day labels use ${zoneLabel(zone)}.`,
-    "",
-  ];
-  for (const r of rows) {
-    lines.push(r.label);
-    for (const e of r.entries) lines.push(`  ${eventText(e, r, zone)}`);
-  }
-  if (week.specialEvents.length) {
-    lines.push("", `Special Events: ${week.specialEvents.map((ev) => ev.name).join(", ")}`);
-    for (const ev of week.specialEvents) {
-      if (ev.note) lines.push(`  ${ev.name}: ${ev.note}`);
-    }
-  }
-  if (week.showdownNote) lines.push("", week.showdownNote);
-  lines.push("", `${week.eventList.title}:`);
-  for (const day of week.eventList.days) lines.push(day);
-  return lines.join("\n");
 }
 
 async function copySchedule(text) {
@@ -378,7 +354,7 @@ function render() {
     document.getElementById("zone-select").focus();
   });
 
-  document.getElementById("copy-btn").addEventListener("click", () => copySchedule(copyText(week, zone)));
+  document.getElementById("copy-btn").addEventListener("click", () => copySchedule(buildScheduleCopy(week)));
 
   if (state.copied) document.getElementById("copy-btn").focus();
 }

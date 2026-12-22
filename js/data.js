@@ -157,6 +157,6 @@ export const SPECIAL_EVENTS = [
     rotation: null,
     offsetMinutes: 0,
     lengthDays: 7,
-    note: "",
+    note: "Temporary boosts like Mega March and Troop ATK DO NOT work for this one. But make sure to have your talent set to military when you sign up.",
   },
 ];

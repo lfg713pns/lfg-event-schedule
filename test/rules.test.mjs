@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getWeek, getStatus, fmtOffset, weekStartUtc, weekIndex, usDstStatus } from "../js/rules.js";
+import { getWeek, getStatus, fmtOffset, weekStartUtc, weekIndex, usDstStatus, buildScheduleCopy } from "../js/rules.js";
 
 const utc = (y, m, d, h = 0, min = 0) => Date.UTC(y, m - 1, d, h, min);
 
@@ -78,7 +78,10 @@ test("rotation and status around the current week", () => {
   assert.equal(w107.wwName, "Reservoir War");
   assert.deepEqual(w107.specialEvents.map((e) => e.name), ["Alliance Trial", "Apex"]);
   assert.equal(w107.specialEvents[1].rangeLabel, "All week");
-  assert.equal(w107.specialEvents[1].note, "");
+  assert.equal(
+    w107.specialEvents[1].note,
+    "Temporary boosts like Mega March and Troop ATK DO NOT work for this one. But make sure to have your talent set to military when you sign up.",
+  );
   assert.equal(w107.days[1].line, "Mon. (12/14) Reset +0:30 HM\nReset +2:00 DR+Party");
   assert.equal(w107.days[3].line, "Wed. (12/16) Reset +0:30 HM\nReset +2:00 DR+Party");
   assert.equal(w107.days[6].line, "Sat. (12/19) Valiant Conquest");
@@ -260,4 +263,63 @@ test("weekly events can be changed: names, water wars, RSS, Showdown, slots", as
   assert.equal(def.days[0].line, "Sun. (12/20) Reset +0:30 HM\nReset +2:00 Sonic");
   assert.equal(def.wwName, "Tundra Tussel");
   assert.equal(def.rss, "Wood");
+});
+
+test("Copy Schedule matches the sheet formula text and order", () => {
+  const ace = getWeek(utc(2026, 12, 21));
+  assert.equal(
+    buildScheduleCopy(ace),
+    [
+      "LFG Event Schedule 12-20 thru 12-26",
+      "",
+      "Sun. (12/20)",
+      "Reset +0:30 HM",
+      "Reset +2:00 Sonic",
+      "",
+      "Mon. (12/21)",
+      "Reset +0:30 HM",
+      "Reset +2:00 DOA",
+      "Reset +2:30 Party",
+      "",
+      "Tue. (12/22)",
+      "Reset +0:30 HM",
+      "",
+      "Wed. (12/23)",
+      "Reset -0:30 HM",
+      "Reset +2:00 DOA",
+      "Reset +2:30 Party",
+      "",
+      "Thu. (12/24)",
+      "Reset +0:30 HM",
+      "Reset +1:00 Tundra Tussel",
+      "Reset +2:00 Sonic",
+      "",
+      "Fri. (12/25)",
+      "Reset +0:30 HM",
+      "",
+      "Sat. (12/26)",
+      "Wasteland King",
+      "",
+      "Special Events of the Week",
+      "~Scavenger Hideout  Mon~Wed",
+      "~Flag Capture-Temporary boosts like Mega March and Troop ATK DO work for this one. So make sure to have your talent set to military when you modify your troops",
+      "",
+      "***SHOWDOWN WEEK***",
+      "Get your 10min timers ready!",
+      "",
+      "Alliance RSS: Wood",
+    ].join("\n"),
+  );
+
+  const off = getWeek(utc(2026, 12, 28));
+  const text = buildScheduleCopy(off);
+  assert.ok(text.startsWith("LFG Event Schedule 12-27 thru 01-02\n\nSun. (12/27)\n"));
+  assert.match(
+    text,
+    /Special Events of the Week\n~Alliance Trial  Mon~Wed\n~Apex-Temporary boosts like Mega March and Troop ATK DO NOT work for this one\. But make sure to have your talent set to military when you sign up\./,
+  );
+  assert.match(
+    text,
+    /\n\nSuper Value Diamond Shop this weekend\. Remember to save your diamonds for that\n\nAlliance RSS: Steel$/,
+  );
 });

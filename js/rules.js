@@ -10,7 +10,7 @@ import {
   SHOWDOWN_NOTES,
   EVENT_LISTS,
   SPECIAL_EVENTS,
-} from "./data.js?v=20";
+} from "./data.js?v=21";
 
 const UTC_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -191,6 +191,31 @@ export function getWeek(utcMs, specialEventsList = SPECIAL_EVENTS, weekly = WEEK
     eventList: EVENT_LISTS[mode],
     mailTitle: `LFG Event Schedule ${mailRange}`,
   };
+}
+
+// Plain text for Copy Schedule, in the same order as the sheet formula:
+// title, day blocks (label + reset lines), Special Events of the Week, notes, then RSS.
+export function buildScheduleCopy(week, status = getStatus(week.start)) {
+  const lines = [week.mailTitle, ""];
+  week.days.forEach((d, i) => {
+    if (i > 0) lines.push("");
+    lines.push(d.label);
+    if (d.text) lines.push(d.text);
+  });
+  lines.push("", "Special Events of the Week");
+  for (const ev of week.specialEvents) {
+    if (ev.lengthDays >= 7) {
+      lines.push(`~${ev.name}${ev.note ? `-${ev.note}` : ""}`);
+    } else {
+      lines.push(`~${ev.name}  ${ev.rangeLabel}`);
+    }
+  }
+  if (week.showdownNote) lines.push("", week.showdownNote);
+  if (status.diamondShop === "SV Diamond Shop") {
+    lines.push("", "Super Value Diamond Shop this weekend. Remember to save your diamonds for that");
+  }
+  lines.push("", `Alliance RSS: ${week.rss}`);
+  return lines.join("\n");
 }
 
 // Day-based status cells AA2 (Prison Trial) and AA3 (SV Diamond Shop), using ET dates.
