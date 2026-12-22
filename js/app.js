@@ -1,6 +1,6 @@
-import { getWeek, getStatus, fmtOffset } from "./rules.js?v=18";
-import { DAY_MS, WEEK_MS } from "./data.js?v=18";
-import { loadEvents, loadWeekly } from "./store.js?v=18";
+import { getWeek, getStatus, fmtOffset } from "./rules.js?v=19";
+import { DAY_MS, WEEK_MS } from "./data.js?v=19";
+import { loadEvents, loadWeekly } from "./store.js?v=19";
 
 const app = document.getElementById("app");
 
@@ -336,7 +336,7 @@ function render() {
     </section>
 
     <footer class="muted small">
-      <p><a href="doa.html">DOA Teams</a> · <a href="admin.html">Admin page</a></p>
+      <p><a href="admin.html">Admin page</a></p>
     </footer>
   `;
 
