@@ -2,12 +2,15 @@
 // Demo mode: saves to this browser (localStorage). Swap these functions to the GitHub repo save later.
 // The shape of the lists is the same, so only this file must change.
 
-import { SPECIAL_EVENTS, WEEKLY_DEFAULT } from "./data.js?v=23";
-import { DEFAULT_DOA_TEAMS } from "./doa.js?v=23";
+import { SPECIAL_EVENTS, WEEKLY_DEFAULT } from "./data.js?v=27";
+import { DEFAULT_DOA_TEAMS } from "./doa.js?v=27";
 
 const EVENTS_KEY = "lfg-special-events-v1";
 const TEAMS_KEY = "lfg-doa-teams-v1";
 const WEEKLY_KEY = "lfg-weekly-events-v1";
+const WEEK_OVERRIDES_KEY = "lfg-week-overrides-v1";
+const BRIDGE_URL_KEY = "lfg-bridge-url-v1";
+const BRIDGE_TOKEN_KEY = "lfg-bridge-token-v1";
 
 function cloneDefaults() {
   return SPECIAL_EVENTS.map((ev) => ({
@@ -111,4 +114,51 @@ export function saveWeekly(w) {
 export function hasSavedWeekly() {
   if (typeof localStorage === "undefined") return false;
   return localStorage.getItem(WEEKLY_KEY) != null;
+}
+
+// One-week-only calendar changes from the Discord reminder card.
+// Map: week index -> a full weekly object for that week. Not saved to the repo yet.
+export function loadOverrides() {
+  if (typeof localStorage === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(WEEK_OVERRIDES_KEY);
+    if (!raw) return {};
+    const map = JSON.parse(raw);
+    return map && typeof map === "object" && !Array.isArray(map) ? map : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveOverrides(map) {
+  if (typeof localStorage === "undefined") return;
+  localStorage.setItem(WEEK_OVERRIDES_KEY, JSON.stringify(map));
+}
+
+// Weekly data to use for one week: its one-week override, or the saved weekly list.
+export function effectiveWeekly(week) {
+  const map = loadOverrides();
+  const hit = map[String(week)];
+  return hit && validWeekly(hit) ? hit : loadWeekly();
+}
+
+export function saveWeekOverride(week, w) {
+  const map = loadOverrides();
+  map[String(week)] = cloneWeekly(w);
+  saveOverrides(map);
+}
+
+// Discord reminder bridge link and token: kept in this browser only.
+export function loadBridgeSettings() {
+  if (typeof localStorage === "undefined") return { url: "", token: "" };
+  return {
+    url: localStorage.getItem(BRIDGE_URL_KEY) || "",
+    token: localStorage.getItem(BRIDGE_TOKEN_KEY) || "",
+  };
+}
+
+export function saveBridgeSettings({ url, token }) {
+  if (typeof localStorage === "undefined") return;
+  localStorage.setItem(BRIDGE_URL_KEY, String(url || "").trim());
+  localStorage.setItem(BRIDGE_TOKEN_KEY, String(token || "").trim());
 }

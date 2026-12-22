@@ -10,7 +10,7 @@ import {
   SHOWDOWN_NOTES,
   EVENT_LISTS,
   SPECIAL_EVENTS,
-} from "./data.js?v=23";
+} from "./data.js?v=27";
 
 const UTC_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -82,26 +82,26 @@ export function fmtOffset(minutes) {
 // One preset day -> list of events. offsetMinutes is from reset; null = name only (Saturday).
 function dayEvents(entry, ctx, dayIndex) {
   if (entry.hm == null && !entry.e1 && !entry.e2) {
-    return dayIndex === 6 ? [{ offsetMinutes: null, name: ctx.saturdayName }] : [];
+    return dayIndex === 6 ? [{ offsetMinutes: null, name: ctx.saturdayName, kind: "saturday" }] : [];
   }
   const out = [];
-  if (entry.hm != null) out.push({ offsetMinutes: entry.hm, name: ctx.names.hm });
+  if (entry.hm != null) out.push({ offsetMinutes: entry.hm, name: ctx.names.hm, kind: "hm" });
   for (const slot of [entry.e1, entry.e2]) {
     if (!slot) continue;
     const offset = slot.offset;
     if (slot.type === "doa") {
       if (ctx.mode === "ACE") {
-        out.push({ offsetMinutes: offset, name: ctx.names.doa });
-        out.push({ offsetMinutes: offset + 30, name: ctx.names.party });
+        out.push({ offsetMinutes: offset, name: ctx.names.doa, kind: "doa" });
+        if (!slot.noParty) out.push({ offsetMinutes: offset + 30, name: ctx.names.party, kind: "party" });
       } else {
-        out.push({ offsetMinutes: offset, name: ctx.names.dr });
+        out.push({ offsetMinutes: offset, name: ctx.names.dr, kind: "dr" });
       }
     } else if (slot.type === "sonic") {
-      out.push({ offsetMinutes: offset, name: ctx.names.sonic });
+      out.push({ offsetMinutes: offset, name: ctx.names.sonic, kind: "sonic" });
     } else if (slot.type === "ww") {
-      out.push({ offsetMinutes: offset, name: ctx.wwName });
+      out.push({ offsetMinutes: offset, name: ctx.wwName, kind: "ww" });
     } else {
-      out.push({ offsetMinutes: offset, name: slot.name });
+      out.push({ offsetMinutes: offset, name: slot.name, kind: "custom" });
     }
   }
   return out;

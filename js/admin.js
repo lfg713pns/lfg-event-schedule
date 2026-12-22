@@ -1,8 +1,8 @@
 // Admin page: edit the special-event table and the DOA Teams list.
 // Demo save: changes stay in this browser (see js/store.js). GitHub login + repo save come later.
 
-import { getWeek, fmtOffset } from "./rules.js?v=23";
-import { GAME_EPOCH_UTC, WEEK_MS } from "./data.js?v=23";
+import { getWeek, fmtOffset, weekIndex, weekStartUtc } from "./rules.js?v=27";
+import { GAME_EPOCH_UTC, WEEK_MS } from "./data.js?v=27";
 import {
   loadEvents,
   saveEvents,
@@ -15,8 +15,10 @@ import {
   loadWeekly,
   saveWeekly,
   hasSavedWeekly,
-} from "./store.js?v=23";
-import { validateTeams, normalizeTeams, moveName } from "./doa.js?v=23";
+  effectiveWeekly,
+} from "./store.js?v=27";
+import { validateTeams, normalizeTeams, moveName } from "./doa.js?v=27";
+import { initReminderCard, reminderCardHtmlPublic, bindReminderCard } from "./reminder-card.js?v=27";
 
 const app = document.getElementById("app");
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -194,7 +196,9 @@ function parseOffsetText(text) {
 
 function slotToAdmin(slot) {
   if (!slot) return { type: "none", offset: "", name: "" };
-  return { type: slot.type, offset: fmtOffset(slot.offset), name: slot.name || "" };
+  const out = { type: slot.type, offset: fmtOffset(slot.offset), name: slot.name || "" };
+  if (slot.noParty) out.noParty = true;
+  return out;
 }
 
 // Saved weekly data (offset numbers) -> form data (offset texts).
@@ -237,6 +241,7 @@ function fromAdminSlot(slot, label) {
   const off = parseAdminOffset(slot.offset, `${label} offset`, false);
   if (off.error) return { error: off.error };
   const out = { type: slot.type, offset: off.value };
+  if (slot.type === "doa" && slot.noParty) out.noParty = true;
   if (slot.type === "custom") {
     const name = (slot.name || "").trim();
     if (!name) return { error: `${label}: enter the event name.` };
@@ -418,8 +423,10 @@ function syncDrafts() {
 
 function previewText(evList) {
   const wk = loadWeekly();
-  const thisWeek = getWeek(Date.now(), evList, wk);
-  const nextWeek = getWeek(Date.now() + 7 * 86400000, evList, wk);
+  const nowStart = weekStartUtc(Date.now());
+  const thisWeek = getWeek(Date.now(), evList, effectiveWeekly(weekIndex(nowStart)));
+  const nextStart = nowStart + 7 * 86400000;
+  const nextWeek = getWeek(nextStart, evList, effectiveWeekly(weekIndex(nextStart)));
   const names = (w) => (w.specialEvents.length ? w.specialEvents.map((e) => e.name).join(", ") : "None");
   return `This week (${thisWeek.mode}): ${names(thisWeek)} · Next week (${nextWeek.mode}): ${names(nextWeek)}`;
 }
@@ -429,7 +436,7 @@ function render() {
     ? `<div class="banner warn">Demo save is on. Changes save only in this browser. The GitHub login and repo save come later.</div>`
     : `<div class="banner">Demo save is on. Changes save only in this browser. The built-in lists are active.</div>`;
   const msg = message ? `<div class="banner ${messageKind === "err" ? "warn" : "ok"}">${esc(message)}</div>` : "";
-  const thisWeek = getWeek(Date.now(), loadEvents());
+  const thisWeek = getWeek(Date.now(), loadEvents(), effectiveWeekly(weekIndex(weekStartUtc(Date.now()))));
   app.innerHTML = `
     <header class="top">
       <div>
@@ -477,9 +484,7 @@ function render() {
       <p class="muted small">Always 5 teams. Edit a team name or a member name in its box. Drag the ⠿ handle to move a member to another team, to Temp, or to change the order. Press × to remove a member, or type a name and press Add. The Temp area holds names while you move them around; it is not saved. <strong>Reset</strong> discards unsaved edits and goes back to the last saved list.</p>
       <div class="doa-edit-list">${teams.map((t, i) => teamEditCard(t, i)).join("")}${tempEditCard()}</div>
     </section>
-    <footer class="muted small">
-      <p>Week starts Monday 00:00 UTC. A 3-day event that starts Monday shows <strong>Mon~Wed</strong>; a 7-day event shows <strong>All week</strong>.</p>
-    </footer>
+    ${reminderCardHtmlPublic()}
   `;
 
   app.querySelector("#add-btn").addEventListener("click", () => {
@@ -565,6 +570,7 @@ function render() {
       const slot = row[slotKey];
       if (prop === "type") {
         slot.type = el.value;
+        if (slot.type !== "doa") delete slot.noParty;
         if (slot.type === "none") {
           slot.offset = "";
           slot.name = "";
@@ -741,6 +747,12 @@ function render() {
       render();
     });
   });
+
+  bindReminderCard(() => {
+    events = collect();
+    weekly = toAdminWeekly(loadWeekly());
+  });
 }
 
+initReminderCard();
 render();

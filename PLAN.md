@@ -1,6 +1,6 @@
 # LFG Event Schedule App — Build Plan
 
-Status: Hosted on GitHub Pages at https://lfg713pns.github.io/lfg-event-schedule/ (repo `lfg713pns/lfg-event-schedule`, branch `main`, root folder). Hive Map page added with a "Hive Map" button on the schedule page between "DOA Teams" and "Prev week". `hive-map.html` is a fixed wrapper with a "← Schedule" button; the map itself lives in `hive-map-content.html`. To update the map later, replace only `hive-map-content.html`. Phase 1 done and reviewed. Phase 2 done: schedule page with time views. Phase 5 admin page started (demo save in the browser only; GitHub login + repo save later). Phase 6 DOA Teams page done: teams and members are edited in the admin page (demo save in this browser). Discord reminder review is tabled for after hosting.
+Status: Hosted on GitHub Pages at https://lfg713pns.github.io/lfg-event-schedule/ (repo `lfg713pns/lfg-event-schedule`, branch `main`, root folder). Hive Map page added with a "Hive Map" button on the schedule page between "DOA Teams" and "Prev week". `hive-map.html` is a fixed wrapper with a "← Schedule" button; the map itself lives in `hive-map-content.html`. To update the map later, replace only `hive-map-content.html`. Phase 1 done and reviewed. Phase 2 done: schedule page with time views (the "Detailed times" button is now labeled "Detailed UTC"). Phase 5 admin page started (demo save in the browser only; GitHub login + repo save later). Phase 6 DOA Teams page done: teams and members are edited in the admin page (demo save in this browser). Discord reminder link built and live (see "Discord reminder link" below): bridge in `reminder-bridge/bridge.py`, setup steps in `reminder-bridge/SETUP.md`, Admin card in `js/reminder-card.js` + `js/reminders.js`; live site runs the bridge with Tailscale Funnel.
 
 ## Confirmed decisions
 
@@ -102,7 +102,42 @@ Admin can pause an event, add an extra event (with its own dates/times), or edit
 - WK Assignments source spreadsheet: link and the 4 cell references (or publish it to web) when we build Phase 6.
 - Other Alliance Mails cells: park for now. The only remaining mail content is WK Assignments.
 - Admin delegates: they need GitHub accounts. The leader can add them in admin later.
-- Discord link for the `igel_reminder` bot: TABLED until after GitHub hosting. Decisions: bot's `/reminder upcoming channel #event-roll-call count 12` list is the master. Admin only offers **add to calendar** and **remove from calendar**; the leader changes reminders in Discord manually. No automatic sync. Reminder repeats every 2 weeks map to ACE or Off weeks (week parity). Bot runs on leader's desktop PC, always on, with a healthcheck alert. Server ID `1334592722392186943`, `#event-roll-call` channel ID `1334873013614547094`. Because the bot is on a home PC and Admins can use any device, the review needs a bridge reachable from the web (for example a tunnel with a secret token) or a hosted bot. Reminder wording is matched to calendar events with a keyword map; events with no reminder (Party after DOA, Sonic after water wars) get a "no reminder needed" flag.
+## Discord reminder link (planning)
+
+Goal: an Admin card that shows one week of calendar events next to the `igel_reminder` bot reminders for `#event-roll-call`.
+
+Confirmed (Dec 22, 2026):
+- Live read-only bridge inside the bot process on the leader's PC. Tailscale Funnel gives the bridge a stable HTTPS link. The bridge checks a secret token. Admin keeps the link and token in the browser (localStorage) only.
+- The bot list is the master for reminders. Admin offers only **Add to calendar** and **Remove from calendar**. No automatic sync. The leader changes reminders in Discord by hand.
+- Server ID `1334592722392186943`, `#event-roll-call` channel ID `1334873013614547094`. Bot PC is always on; healthcheck alerts the leader when the bot is down.
+- Repeats every 2 weeks map to ACE or Off week (week parity).
+- Leader is the only user for now. One shared token is enough.
+- Lead use is on Sunday. The card opens on the game week that contains today (Mon 00:00 UTC to Sun 24:00 UTC). Example: Sunday Dec 27 -> week Mon Dec 21 to Sun Dec 27.
+- Each Add or Remove asks: **This week only** or **All future weeks**. "All future" edits the Weekly events template. "This week only" makes a one-week override (or a one-off add).
+- `/reminder upcoming` shows a rule number (`#7`) and a Discord timestamp in the viewer's zone, but no message text. The bridge reads each rule's message text, recurrence, skips and next fire times from the bot's service/database, and returns UTC times.
+- Compare by exact UTC time (date + time). The bot time and the calendar time agree for the same event. Example week 108: #15 fires Wed Dec 23 23:30 UTC = Thursday HM at -0:30; #14 fires Thu Dec 24 02:00 UTC = Thursday DOA; #8 fires Tue Dec 29 02:00 UTC = Off-week Tuesday DR+Party; #10 fires Mon Dec 28 02:00 UTC = Monday Sonic. Do not compare day labels.
+- A skipped date in a bot rule (#7 has `1 skipped`) must come from the bridge and shows as skipped, not as missing.
+- Keyword map (message text -> calendar event):
+  - `HM in {countdown}` -> HM (rules #7, #9, #12, #15)
+  - `DR+Party at {time}` -> DR+Party (#8)
+  - `Sonic at {time}` -> Sonic (#10)
+  - `DOA in {countdown}, and party after.` -> DOA; Party after DOA is covered by this reminder (#14)
+  - `Reservoir War in {countdown}` -> Water Wars on Reservoir War weeks (#11)
+  - `Tundra in {countdown}` -> Water Wars on Tundra Tussel weeks (#16)
+  - `Alliance Clash in {countdown}` -> Water Wars on Alliance Clash weeks (#17, every 3 weeks on Fri at 01:00 UTC)
+- Only events in the calendar table count (HM, Sonic, DOA, Party, DR+Party, Water Wars, Wasteland King, Valiant Conquest). Special events (Scavenger Hideout, Firefly Trial, Flag Capture, Alliance Trial, Apex) and other game events are ignored. Do not show them in the card.
+- Saturday events (Wasteland King on ACE weeks, Valiant Conquest on Off weeks) are not needed and are not listed in the card.
+- Events that normally have no reminder: Party after DOA, Sonic after Water Wars on Friday. They are not hidden. The card lists them as **No reminder** and lets the leader remove them from the calendar (This week only / All future weeks) or ignore them. A Friday Sonic reminder added in Discord (for example, a Reservoir Tournament week) matches the calendar Friday Sonic. Optional events match only the same UTC time; a Sonic reminder at another time shows as Extra.
+- Bot-skipped dates also offer Remove from calendar, so the leader can sync the calendar or ignore them.
+- Known gaps: none. Every calendar-table event that needs a reminder has a bot rule (#7, #8, #9, #10, #11, #14, #15, #16, #17). #12 is finished one-time and ignored.
+- Comparison states: matched, time differs, missing (calendar event has no reminder), extra (reminder has no calendar event), skipped (bot skipped that date), no reminder.
+
+Built (Dec 22, 2026):
+- Bridge: `reminder-bridge/bridge.py` (copy to `igel_reminder/bridge.py`). aiohttp server on 127.0.0.1:8787, `GET /reminders?from=&to=` with `Authorization: Bearer <BRIDGE_TOKEN>`, CORS for the site. Returns each rule in `#event-roll-call`: number, message, repeat, time, offsets, status, skips, events with UTC `eventAt` and a `skipped` flag. Read-only. Finished one-time rules (#12) are left out.
+- Setup: `reminder-bridge/SETUP.md` (bot.py hook, env vars, Tailscale Funnel steps, Admin use).
+- Admin card: `js/reminder-card.js` + `js/reminders.js`. Link and token in localStorage only. Opens on the game week that holds today. Compares exact UTC times for calendar-table events only. States: Match, Time differs, Missing reminder, Extra reminder, Skipped, No reminder (Saturday events and custom events are not listed).
+- Actions: Extra and Time differs offer **Add to calendar**; Missing, Time differs, Skipped and No reminder offer **Remove from calendar**. Removing Party sets `noParty` on its DOA slot; the Weekly events editor keeps that flag. Each asks **This week only** (one-week override in localStorage) or **All future weeks** (edits the saved Weekly events template for the active Standard/DST and ACE/Off preset).
+- Tests: `test/reminders.test.mjs` (keyword map, week 108 all match, skipped, differs/missing/extra, Off week 109, weekly add/remove).
 
 ## Confirmed
 

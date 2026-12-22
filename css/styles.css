@@ -758,3 +758,91 @@ button.danger {
 .we-slot select {
   grid-column: 1 / -1;
 }
+
+/* Admin Discord reminder card */
+.bridge-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+  margin: 8px 0 10px;
+}
+
+.bridge-settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  min-width: 220px;
+  flex: 1;
+}
+
+.bridge-settings input {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.rem-table td {
+  vertical-align: top;
+}
+
+.rem-state {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+.rem-state.ok {
+  background: #e3f4e6;
+  color: #1d6b2f;
+}
+
+.rem-state.diff {
+  background: #fff1cc;
+  color: #7a5600;
+}
+
+.rem-state.bad {
+  background: #fde4e1;
+  color: #9b2c22;
+}
+
+.rem-state.extra {
+  background: #e8e9fd;
+  color: #3d3f95;
+}
+
+.rem-state.skip {
+  background: #eceff1;
+  color: #4c5a63;
+}
+
+.rem-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+.rem-actions button {
+  padding: 3px 9px;
+  font-size: 12px;
+}
+
+.rem-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}

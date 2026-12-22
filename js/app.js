@@ -1,6 +1,6 @@
-import { getWeek, getStatus, fmtOffset, buildScheduleCopy, buildGameEventsCopy } from "./rules.js?v=23";
-import { DAY_MS, WEEK_MS } from "./data.js?v=23";
-import { loadEvents, loadWeekly } from "./store.js?v=23";
+import { getWeek, getStatus, fmtOffset, buildScheduleCopy, buildGameEventsCopy, weekIndex, weekStartUtc } from "./rules.js?v=27";
+import { DAY_MS, WEEK_MS } from "./data.js?v=27";
+import { loadEvents, effectiveWeekly } from "./store.js?v=27";
 
 const app = document.getElementById("app");
 
@@ -164,7 +164,7 @@ async function copyText(text, which) {
 }
 
 function render() {
-  const week = getWeek(state.anchor, loadEvents(), loadWeekly());
+  const week = getWeek(state.anchor, loadEvents(), effectiveWeekly(weekIndex(weekStartUtc(state.anchor))));
   const weekStatus = getStatus(week.start);
   const nowMs = Date.now();
   const zone = activeZone();
@@ -262,7 +262,7 @@ function render() {
         <h2>Week calendar</h2>
         <div class="view-controls" role="group" aria-label="Time view">
           <button type="button" data-view="local" class="${state.view === "local" ? "active" : ""}">My time</button>
-          <button type="button" id="detail-btn" class="${state.detailed ? "active" : ""}">Detailed times</button>
+          <button type="button" id="detail-btn" class="${state.detailed ? "active" : ""}">Detailed UTC</button>
           <select id="zone-select" aria-label="Pick a timezone" class="${state.view === "zone" ? "active" : ""}">
             <option value="">Pick a timezone…</option>
             ${optionsHtml}

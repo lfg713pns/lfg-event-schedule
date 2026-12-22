@@ -1,7 +1,7 @@
 // DOA Teams page: show the 5 teams and members, and the ready-to-paste alliance mail text.
 
-import { buildDoaMailText } from "./doa.js?v=23";
-import { loadTeams } from "./store.js?v=23";
+import { buildDoaMailText } from "./doa.js?v=27";
+import { loadTeams } from "./store.js?v=27";
 
 const app = document.getElementById("app");
 
