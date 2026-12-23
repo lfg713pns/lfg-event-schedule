@@ -1,6 +1,6 @@
-import { getWeek, getStatus, fmtOffset, buildScheduleCopy, buildGameEventsCopy, weekIndex, weekStartUtc } from "./rules.js?v=30";
-import { DAY_MS, WEEK_MS } from "./data.js?v=30";
-import { loadEvents, effectiveWeekly } from "./store.js?v=30";
+import { getWeek, getStatus, fmtOffset, buildScheduleCopy, buildGameEventsCopy, weekIndex, weekStartUtc } from "./rules.js?v=31";
+import { DAY_MS, WEEK_MS } from "./data.js?v=31";
+import { initStore, loadEvents, effectiveWeekly } from "./store.js?v=31";
 
 const app = document.getElementById("app");
 
@@ -356,4 +356,6 @@ function render() {
   if (state.copied === "game") document.getElementById("copy-game-btn").focus();
 }
 
+app.innerHTML = '<p class="muted">Loading…</p>';
+await initStore();
 render();

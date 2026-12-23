@@ -29,33 +29,31 @@ Pages:
      Then pick **This week only** or **All future weeks**.
    - Change reminders in Discord by hand. The bot list is the master.
    - Press **Refresh** in the card after you change reminders in Discord.
-4. If the game changes an event, edit it in Admin and press **Save changes**.
+4. If the game changes an event, edit it in Admin and press **Save** on that section.
 
-## Important: what saves only in this browser
+## How saving works (GitHub token)
 
-Admin saves to the browser storage (localStorage) only. It is not saved to the repo yet.
+Admin saves to the file `data.json` in the repo. The site reads that file on every page load,
+so all devices see the same schedule, weekly events, DOA Teams and one-week changes.
+GitHub Pages rebuilds after a save, so the change shows up in about 1 minute.
 
-These do NOT move to another device or another browser:
+To turn saving on, Admin asks for a GitHub token. Do this once on your device:
 
-- Special events edits (pause, add, delete, rotation, note)
-- Weekly events edits (names, times, the 4 presets)
-- DOA Teams edits (team names and members)
-- One-week changes from **This week only**
-- The bridge link and token typed in Admin (defaults in `js/bridge-config.js` still load on new devices)
-- The Admin unlock ("Keep me unlocked on this device")
+1. Go to https://github.com/settings/personal-access-tokens/new (sign in as `lfg713pns`).
+2. Token name: `LFG site`. Pick an expiry date (for example 1 year).
+3. Repository access: **Only select repositories** → `lfg713pns/lfg-event-schedule`.
+4. Permissions → **Contents**: **Read and write**. Leave the rest as is.
+5. Generate the token and copy it.
+6. In Admin, paste it in **GitHub token** and press **Save token**. Admin shows
+   "Signed in as …" when it works.
 
-All of these stay on the device where you made them. On a new device, the site shows the
-built-in defaults, unless the defaults were changed in the code.
-
-To make an edit for everyone, change the default in the code and push (see below):
-
-| Data | File |
-| --- | --- |
-| Special events | `js/data.js` → `SPECIAL_EVENTS` |
-| Weekly events and time slots | `js/data.js` → `WEEKLY_DEFAULT` |
-| DOA Teams | `js/doa.js` → `DEFAULT_DOA_TEAMS` |
-
-Admin saves to the repo (one save for all devices) is planned, not built.
+Notes:
+- The token is a key. It stays on the device where you paste it, never in the repo.
+- Press **Sign out** in Admin to remove the token from that device.
+- When the token expires, make a new one and paste it again.
+- A classic token with the `public_repo` scope also works.
+- The built-in lists in `js/data.js` and `js/doa.js` are only used when `data.json` is
+  missing. **Reset to built-in** in Admin and Save puts the built-in list in `data.json`.
 
 ## Discord reminder bridge
 
@@ -112,7 +110,8 @@ so the risk is low. To rotate the token:
 | `admin.html`, `js/admin.js` | Admin page: special events, weekly events, DOA Teams, reminder card |
 | `js/data.js` | Built-in rules data: special events, weekly events, presets, zones |
 | `js/rules.js` | Rules engine: week, ACE/Off, RSS, Showdown, SV, copy text |
-| `js/store.js` | Save and load lists (browser storage for now) |
+| `js/store.js` | Load `data.json` and save it to GitHub |
+| `data.json` | Saved data: special events, weekly events, DOA Teams, one-week changes (made by Admin) |
 | `js/admin-gate.js`, `js/admin-config.js` | Password popup and its hash |
 | `js/reminders.js` | Compare calendar and bot reminders, add/remove rules |
 | `js/reminder-card.js` | Admin Discord reminder card |
@@ -133,6 +132,6 @@ hash in that file.
 
 - WK Assignments: the app must read 4 cells from the leader's other spreadsheet.
   Needed: the sheet link and the 4 cell references.
-- Admin saves only in this browser. Save to the repo, per-person accounts, and a
-  change log are planned.
-- No way to undo a "This week only" change in the UI; clear site data to reset it.
+- Admin uses one shared GitHub token. Per-person accounts and a change log are planned.
+- There is no list of saved one-week changes in Admin. Edit the week again or use
+  **All future weeks** to change the weekly events.

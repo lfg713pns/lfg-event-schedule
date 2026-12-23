@@ -1,24 +1,25 @@
-// Admin page: edit the special-event table and the DOA Teams list.
-// Demo save: changes stay in this browser (see js/store.js). GitHub login + repo save come later.
+// Admin page: edit the special-event table, weekly events and DOA Teams.
+// Changes save to the repo file data.json through the GitHub API, so every device sees them.
 
-import { getWeek, fmtOffset, weekIndex, weekStartUtc } from "./rules.js?v=30";
-import { GAME_EPOCH_UTC, WEEK_MS } from "./data.js?v=30";
+import { getWeek, fmtOffset, weekIndex, weekStartUtc } from "./rules.js?v=31";
+import { GAME_EPOCH_UTC, WEEK_MS } from "./data.js?v=31";
 import {
+  initStore,
   loadEvents,
   saveEvents,
-  resetEvents,
-  defaultEvents,
-  hasSavedEvents,
+  defaultEventsList as defaultEvents,
   loadTeams,
   saveTeams,
-  hasSavedTeams,
   loadWeekly,
   saveWeekly,
-  hasSavedWeekly,
   effectiveWeekly,
-} from "./store.js?v=30";
-import { validateTeams, normalizeTeams, moveName } from "./doa.js?v=30";
-import { initReminderCard, reminderCardHtmlPublic, bindReminderCard } from "./reminder-card.js?v=30";
+  loadGitHubToken,
+  saveGitHubToken,
+  clearGitHubToken,
+  verifyGitHubToken,
+} from "./store.js?v=31";
+import { validateTeams, normalizeTeams, moveName } from "./doa.js?v=31";
+import { initReminderCard, reminderCardHtmlPublic, bindReminderCard } from "./reminder-card.js?v=31";
 
 const app = document.getElementById("app");
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -26,6 +27,11 @@ const ET_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const PRESET_KEYS = ["Standard|ACE", "Standard|Off", "DST|ACE", "DST|Off"];
 const pad2 = (n) => String(n).padStart(2, "0");
 
+let githubLogin = "";
+let githubError = "";
+let saving = false;
+
+await initStore();
 let events = loadEvents();
 let teams = loadTeams();
 let weekly = toAdminWeekly(loadWeekly());
@@ -431,10 +437,50 @@ function previewText(evList) {
   return `This week (${thisWeek.mode}): ${names(thisWeek)} · Next week (${nextWeek.mode}): ${names(nextWeek)}`;
 }
 
+function githubFormHtml() {
+  return `<div class="bridge-settings">
+      <label>GitHub token
+        <input type="password" id="gh-token" placeholder="github_pat_… or ghp_…" autocomplete="off" spellcheck="false" />
+      </label>
+      <button type="button" id="gh-save-btn">Save token</button>
+    </div>
+    <p class="muted small">Make a token at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>. Choose only the repo lfg713pns/lfg-event-schedule, set Contents to Read and write, then generate it and paste it here. The token stays on this device, not on the site. Steps: HANDOVER.md.</p>`;
+}
+
+function githubBoxHtml() {
+  const token = loadGitHubToken();
+  if (token && githubLogin) {
+    return `<div class="banner ok">Saving to the site is on. Signed in as <strong>${esc(githubLogin)}</strong>. Press Save on a section to save it for everyone; the site updates in about 1 minute. <button type="button" id="gh-signout-btn">Sign out</button></div>`;
+  }
+  if (token && githubError) {
+    return `<div class="banner warn">${esc(githubError)} <button type="button" id="gh-signout-btn">Remove token</button></div>${githubFormHtml()}`;
+  }
+  return `<div class="banner">Changes save to the site's data file in GitHub, so everyone sees them. Sign in with a GitHub token to turn saving on.</div>${githubFormHtml()}`;
+}
+
+async function saveForEveryone(work, okMessage) {
+  if (saving) return;
+  if (!loadGitHubToken()) {
+    message = "Sign in with a GitHub token first (box at the top), then save again. Nothing was saved.";
+    messageKind = "err";
+    render();
+    return;
+  }
+  saving = true;
+  try {
+    await work();
+    message = okMessage;
+    messageKind = "ok";
+  } catch (err) {
+    message = `Could not save: ${err.message}`;
+    messageKind = "err";
+  }
+  saving = false;
+  render();
+}
+
 function render() {
-  const banner = hasSavedEvents() || hasSavedTeams() || hasSavedWeekly()
-    ? `<div class="banner warn">Demo save is on. Changes save only in this browser. The GitHub login and repo save come later.</div>`
-    : `<div class="banner">Demo save is on. Changes save only in this browser. The built-in lists are active.</div>`;
+  const banner = githubBoxHtml();
   const msg = message ? `<div class="banner ${messageKind === "err" ? "warn" : "ok"}">${esc(message)}</div>` : "";
   const thisWeek = getWeek(Date.now(), loadEvents(), effectiveWeekly(weekIndex(weekStartUtc(Date.now()))));
   app.innerHTML = `
@@ -505,9 +551,8 @@ function render() {
   });
 
   app.querySelector("#reset-btn").addEventListener("click", () => {
-    resetEvents();
     events = defaultEvents();
-    message = "Back to the built-in event table.";
+    message = "Back to the built-in event table. Press Save changes to save it for everyone.";
     messageKind = "ok";
     render();
   });
@@ -531,10 +576,7 @@ function render() {
         return;
       }
     }
-    saveEvents(events);
-    message = "Saved in this browser (demo). Open the schedule page to see it.";
-    messageKind = "ok";
-    render();
+    saveForEveryone(() => saveEvents(events), "Event table saved for everyone. The schedule page updates in about 1 minute.");
   });
 
   app.querySelector("#reset-doa-btn").addEventListener("click", () => {
@@ -609,11 +651,10 @@ function render() {
       render();
       return;
     }
-    saveWeekly(result.weekly);
-    weekly = toAdminWeekly(result.weekly);
-    message = "Weekly events saved in this browser (demo). Open the schedule page to see it.";
-    messageKind = "ok";
-    render();
+    saveForEveryone(async () => {
+      await saveWeekly(result.weekly);
+      weekly = toAdminWeekly(loadWeekly());
+    }, "Weekly events saved for everyone. The schedule page updates in about 1 minute.");
   });
 
   app.querySelectorAll('[data-tf="name"]').forEach((input) => {
@@ -730,10 +771,7 @@ function render() {
       return;
     }
     teams = normalizeTeams(teams);
-    saveTeams(teams);
-    message = "DOA Teams saved in this browser (demo). Temp is not saved. Open the DOA Teams page to see it.";
-    messageKind = "ok";
-    render();
+    saveForEveryone(() => saveTeams(teams), "DOA Teams saved for everyone. Temp is not saved. The DOA Teams page updates in about 1 minute.");
   });
 
   app.querySelectorAll("[data-del]").forEach((btn) => {
@@ -748,11 +786,64 @@ function render() {
     });
   });
 
+  const ghSave = document.getElementById("gh-save-btn");
+  if (ghSave) {
+    ghSave.addEventListener("click", async () => {
+      const token = document.getElementById("gh-token").value.trim();
+      if (!token) {
+        message = "Paste a GitHub token first.";
+        messageKind = "err";
+        render();
+        return;
+      }
+      message = "Checking the token with GitHub…";
+      messageKind = "ok";
+      try {
+        const login = await verifyGitHubToken(token);
+        saveGitHubToken(token);
+        githubLogin = login;
+        githubError = "";
+        message = `Signed in as ${login}. Saving to the site is on.`;
+        messageKind = "ok";
+      } catch (err) {
+        githubLogin = "";
+        githubError = `Could not use that token: ${err.message}`;
+        message = "";
+      }
+      render();
+    });
+  }
+  const ghOut = document.getElementById("gh-signout-btn");
+  if (ghOut) {
+    ghOut.addEventListener("click", () => {
+      clearGitHubToken();
+      githubLogin = "";
+      githubError = "";
+      message = "GitHub token removed from this device.";
+      messageKind = "ok";
+      render();
+    });
+  }
+
   bindReminderCard(() => {
     events = collect();
     weekly = toAdminWeekly(loadWeekly());
   });
 }
 
+async function checkToken() {
+  const token = loadGitHubToken();
+  if (!token) return;
+  try {
+    githubLogin = await verifyGitHubToken(token);
+    githubError = "";
+  } catch (err) {
+    githubLogin = "";
+    githubError = `The saved GitHub token does not work: ${err.message}`;
+  }
+  render();
+}
+
 initReminderCard();
 render();
+checkToken();

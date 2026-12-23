@@ -1,7 +1,7 @@
 // Admin card: compare calendar-table events with igel_reminder bot reminders.
 // The bridge link and token stay in this browser only (localStorage).
 
-import { getWeek, weekStartUtc, weekIndex } from "./rules.js?v=30";
+import { getWeek, weekStartUtc, weekIndex } from "./rules.js?v=31";
 import {
   loadEvents,
   loadWeekly,
@@ -10,9 +10,9 @@ import {
   saveWeekOverride,
   loadBridgeSettings,
   saveBridgeSettings,
-} from "./store.js?v=30";
-import { compareWeek, addToWeekly, removeFromWeekly } from "./reminders.js?v=30";
-import { BRIDGE_CONFIG } from "./bridge-config.js?v=30";
+} from "./store.js?v=31";
+import { compareWeek, addToWeekly, removeFromWeekly } from "./reminders.js?v=31";
+import { BRIDGE_CONFIG } from "./bridge-config.js?v=31";
 
 const KIND_LABEL = {
   hm: "HM",
@@ -270,7 +270,7 @@ function findRow(key) {
   return compareWeek(week, state.rules).rows.find((r) => r.key === key) || null;
 }
 
-function applyChoice(key, action, choice) {
+async function applyChoice(key, action, choice) {
   state.pending = null;
   const row = findRow(key);
   if (!row) return;
@@ -299,15 +299,20 @@ function applyChoice(key, action, choice) {
   }
   const label = rowLabel(row, week);
   const when = opts.instant == null ? "" : isAdd ? ` at ${fmtUtc(opts.instant)}` : ` (${fmtUtc(opts.instant)})`;
-  if (choice === "week") {
-    saveWeekOverride(wi, result.weekly);
-    state.message = `${isAdd ? "Added" : "Removed"} ${label}${when} for this week only.`;
-  } else {
-    saveWeekly(result.weekly);
-    state.message = `${isAdd ? "Added" : "Removed"} ${label}${when} in the Weekly events template (all future weeks with this preset).`;
-    if (handlers.onBaseWeeklyChanged) handlers.onBaseWeeklyChanged();
+  try {
+    if (choice === "week") {
+      await saveWeekOverride(wi, result.weekly);
+      state.message = `${isAdd ? "Added" : "Removed"} ${label}${when} for this week only. Saved for everyone; the site updates in about 1 minute.`;
+    } else {
+      await saveWeekly(result.weekly);
+      state.message = `${isAdd ? "Added" : "Removed"} ${label}${when} in the Weekly events template (all future weeks with this preset). Saved for everyone; the site updates in about 1 minute.`;
+      if (handlers.onBaseWeeklyChanged) handlers.onBaseWeeklyChanged();
+    }
+    state.messageKind = "ok";
+  } catch (err) {
+    state.message = `Could not save: ${err.message}`;
+    state.messageKind = "err";
   }
-  state.messageKind = "ok";
   rerenderCard();
 }
 
@@ -338,6 +343,7 @@ function bindCard(el) {
         return;
       }
       applyChoice(btn.dataset.remKey, btn.dataset.remAction, choice);
+
     });
   });
 }

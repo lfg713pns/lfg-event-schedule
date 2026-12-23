@@ -1,11 +1,11 @@
 // DOA Teams page: show the 5 teams and members, and the ready-to-paste alliance mail text.
 
-import { buildDoaMailText } from "./doa.js?v=30";
-import { loadTeams } from "./store.js?v=30";
+import { buildDoaMailText } from "./doa.js?v=31";
+import { initStore, loadTeams } from "./store.js?v=31";
 
 const app = document.getElementById("app");
 
-const state = { teams: loadTeams(), copied: false };
+const state = { teams: [], copied: false };
 
 function esc(value) {
   return String(value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -73,4 +73,7 @@ async function copyMail() {
   }
 }
 
+app.innerHTML = '<p class="muted">Loading…</p>';
+await initStore();
+state.teams = loadTeams();
 render();
