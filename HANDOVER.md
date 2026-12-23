@@ -63,6 +63,8 @@ Setup steps: `reminder-bridge/SETUP.md`.
 - Bridge file: `igel_reminder/bridge.py` on the bot PC, loaded by `igel_reminder/bot.py`.
 - Listens on `127.0.0.1:8787` only. Tailscale Funnel gives the HTTPS link.
 - Link: `https://jamie-homepc.tail8089c4.ts.net`
+- The link and token are saved in the repo file `js/bridge-config.js`. Every device uses
+  them. Admin has no bridge link or token fields.
 - Open check: `/health` returns `{"ok": true}`. Data check: `/reminders?from=&to=` needs the token.
 - The bridge never changes the bot database or Discord. It only reads.
 - The bot PC must be on, the bot must run, and the Funnel must stay up
@@ -88,13 +90,12 @@ so the risk is low. To rotate the token:
 1. Make a new token: `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
 2. Put it in `BRIDGE_TOKEN` on the bot PC. Restart the bot.
 3. Put the same token in `js/bridge-config.js` and push.
-4. If a device has an old token saved in Admin, clear it there (the file default then applies).
 
 ## Updating the site
 
 1. Edit the files in this repo.
 2. If you changed any JS or CSS file, raise the version tag on every page and import
-   (currently `?v=30` → `?v=31`). This makes browsers load the new files.
+   (currently `?v=31` → `?v=32`). This makes browsers load the new files.
 3. Run `npm test`. All tests must pass.
 4. Commit and push to `main`.
 5. Wait about 1–2 minutes. GitHub Pages builds on its own.
@@ -115,7 +116,7 @@ so the risk is low. To rotate the token:
 | `js/admin-gate.js`, `js/admin-config.js` | Password popup and its hash |
 | `js/reminders.js` | Compare calendar and bot reminders, add/remove rules |
 | `js/reminder-card.js` | Admin Discord reminder card |
-| `js/bridge-config.js` | Default bridge link and token for all devices |
+| `js/bridge-config.js` | Bridge link and token for all devices (in the repo) |
 | `reminder-bridge/` | Bridge code (`bridge.py`), bot copy (`bot.py`), setup steps (`SETUP.md`) |
 | `test/` | Automatic tests (`npm test`) |
 | `PLAN.md` | Full plan, rules, and decisions |

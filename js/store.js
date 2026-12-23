@@ -2,8 +2,8 @@
 // The site reads data.json on page load. Admin saves it back to the repo with the GitHub API.
 // When data.json is missing (or offline), the built-in defaults from data.js / doa.js are used.
 
-import { SPECIAL_EVENTS, WEEKLY_DEFAULT } from "./data.js?v=31";
-import { DEFAULT_DOA_TEAMS } from "./doa.js?v=31";
+import { SPECIAL_EVENTS, WEEKLY_DEFAULT } from "./data.js?v=32";
+import { DEFAULT_DOA_TEAMS } from "./doa.js?v=32";
 
 const DATA_FILE = "data.json";
 const REPO = "lfg713pns/lfg-event-schedule";
@@ -11,8 +11,6 @@ const REPO_BRANCH = "main";
 const API_URL = `https://api.github.com/repos/${REPO}/contents/${DATA_FILE}`;
 
 const GITHUB_TOKEN_KEY = "lfg-github-token-v1";
-const BRIDGE_URL_KEY = "lfg-bridge-url-v1";
-const BRIDGE_TOKEN_KEY = "lfg-bridge-token-v1";
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
@@ -246,20 +244,4 @@ export function effectiveWeekly(week) {
 export async function saveWeekOverride(week, w) {
   ensure().overrides[String(week)] = clone(w);
   await publish();
-}
-
-// ---- Discord reminder bridge link and token: kept in this browser only ----
-
-export function loadBridgeSettings() {
-  if (!storageAvailable()) return { url: "", token: "" };
-  return {
-    url: localStorage.getItem(BRIDGE_URL_KEY) || "",
-    token: localStorage.getItem(BRIDGE_TOKEN_KEY) || "",
-  };
-}
-
-export function saveBridgeSettings({ url, token }) {
-  if (!storageAvailable()) return;
-  localStorage.setItem(BRIDGE_URL_KEY, String(url || "").trim());
-  localStorage.setItem(BRIDGE_TOKEN_KEY, String(token || "").trim());
 }

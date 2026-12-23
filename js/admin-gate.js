@@ -1,7 +1,7 @@
 // Admin page screen lock: a simple password popup in front of the Admin page.
 // It is not real security (the site is public); it only stops a casual visitor.
 
-import { ADMIN_PASSWORD_SHA256 } from "./admin-config.js?v=31";
+import { ADMIN_PASSWORD_SHA256 } from "./admin-config.js?v=32";
 
 const SESSION_KEY = "lfg-admin-unlocked-v1";
 const DEVICE_KEY = "lfg-admin-device-unlocked-v1";

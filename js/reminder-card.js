@@ -1,18 +1,16 @@
 // Admin card: compare calendar-table events with igel_reminder bot reminders.
-// The bridge link and token stay in this browser only (localStorage).
+// The bridge link and token come from js/bridge-config.js in the repo, so every device uses the same values.
 
-import { getWeek, weekStartUtc, weekIndex } from "./rules.js?v=31";
+import { getWeek, weekStartUtc, weekIndex } from "./rules.js?v=32";
 import {
   loadEvents,
   loadWeekly,
   effectiveWeekly,
   saveWeekly,
   saveWeekOverride,
-  loadBridgeSettings,
-  saveBridgeSettings,
-} from "./store.js?v=31";
-import { compareWeek, addToWeekly, removeFromWeekly } from "./reminders.js?v=31";
-import { BRIDGE_CONFIG } from "./bridge-config.js?v=31";
+} from "./store.js?v=32";
+import { compareWeek, addToWeekly, removeFromWeekly } from "./reminders.js?v=32";
+import { BRIDGE_CONFIG } from "./bridge-config.js?v=32";
 
 const KIND_LABEL = {
   hm: "HM",
@@ -146,7 +144,7 @@ function actionsHtml(row, week) {
 function reminderCardHtml() {
   const { week } = currentWeek();
   const settingsNote =
-    "The bridge link and token stay in this browser only. The bridge is read-only.";
+    "The bridge is read-only.";
   const msg = state.message
     ? `<div class="banner ${state.messageKind === "err" ? "warn" : "ok"}">${esc(state.message)}</div>`
     : "";
@@ -157,7 +155,7 @@ function reminderCardHtml() {
   } else if (state.loading) {
     body += `<p class="muted">Loading reminders from the bridge…</p>`;
   } else if (!state.rules) {
-    body += `<p class="muted">${state.url && state.token ? "Press Refresh to load the bot reminders." : "Enter the bridge link and token, then press Save."}</p>`;
+    body += `<p class="muted">${state.url && state.token ? "Press Refresh to load the bot reminders." : "The bridge link and token are not set in js/bridge-config.js."}</p>`;
   } else {
     const { rows } = compareWeek(week, state.rules);
     const count = (s) => rows.filter((r) => r.state === s).length;
@@ -201,17 +199,8 @@ function reminderCardHtml() {
         <button type="button" id="bridge-refresh-btn"${state.loading ? " disabled" : ""}>Refresh</button>
       </div>
     </div>
-    <p class="muted small">Compare this week of the calendar table with the igel_reminder bot reminders in #event-roll-call. The bot list is the master for reminders. Special events are not checked. ${esc(settingsNote)}</p>
+    <p class="muted small">Compare this week of the calendar table with the igel_reminder bot reminders in #event-roll-call. The bot list is the master for reminders. Special events are not checked.     ${esc(settingsNote)}</p>
     ${msg}
-    <div class="bridge-settings">
-      <label>Bridge link
-        <input type="url" id="bridge-url" placeholder="https://bot-pc.tailnet.ts.net" value="${esc(state.url)}" autocomplete="off" spellcheck="false" />
-      </label>
-      <label>Token
-        <input type="password" id="bridge-token" placeholder="Secret token" value="${esc(state.token)}" autocomplete="off" spellcheck="false" />
-      </label>
-      <button type="button" id="bridge-save-btn">Save</button>
-    </div>
     ${body}
   </section>`;
 }
@@ -233,7 +222,7 @@ function settingsReady() {
 
 async function loadReminders() {
   if (!settingsReady()) {
-    state.error = "Enter the bridge link and token first.";
+    state.error = "The bridge link and token are not set in js/bridge-config.js.";
     rerenderCard();
     return;
   }
@@ -318,14 +307,6 @@ async function applyChoice(key, action, choice) {
 
 function bindCard(el) {
   if (!el) return;
-  el.querySelector("#bridge-save-btn").addEventListener("click", () => {
-    state.url = el.querySelector("#bridge-url").value.trim();
-    state.token = el.querySelector("#bridge-token").value.trim();
-    saveBridgeSettings({ url: state.url, token: state.token });
-    state.message = "Bridge link and token saved in this browser.";
-    state.messageKind = "ok";
-    loadReminders();
-  });
   el.querySelector("#bridge-refresh-btn").addEventListener("click", () => loadReminders());
   el.querySelectorAll("[data-rem-act]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -349,9 +330,8 @@ function bindCard(el) {
 }
 
 export function initReminderCard() {
-  const s = loadBridgeSettings();
-  state.url = s.url || BRIDGE_CONFIG.url || "";
-  state.token = s.token || BRIDGE_CONFIG.token || "";
+  state.url = BRIDGE_CONFIG.url || "";
+  state.token = BRIDGE_CONFIG.token || "";
 }
 
 export function reminderCardHtmlPublic() {

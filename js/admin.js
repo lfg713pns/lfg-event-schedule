@@ -1,8 +1,8 @@
 // Admin page: edit the special-event table, weekly events and DOA Teams.
 // Changes save to the repo file data.json through the GitHub API, so every device sees them.
 
-import { getWeek, fmtOffset, weekIndex, weekStartUtc } from "./rules.js?v=31";
-import { GAME_EPOCH_UTC, WEEK_MS } from "./data.js?v=31";
+import { getWeek, fmtOffset, weekIndex, weekStartUtc } from "./rules.js?v=32";
+import { GAME_EPOCH_UTC, WEEK_MS } from "./data.js?v=32";
 import {
   initStore,
   loadEvents,
@@ -17,9 +17,9 @@ import {
   saveGitHubToken,
   clearGitHubToken,
   verifyGitHubToken,
-} from "./store.js?v=31";
-import { validateTeams, normalizeTeams, moveName } from "./doa.js?v=31";
-import { initReminderCard, reminderCardHtmlPublic, bindReminderCard } from "./reminder-card.js?v=31";
+} from "./store.js?v=32";
+import { validateTeams, normalizeTeams, moveName } from "./doa.js?v=32";
+import { initReminderCard, reminderCardHtmlPublic, bindReminderCard } from "./reminder-card.js?v=32";
 
 const app = document.getElementById("app");
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
