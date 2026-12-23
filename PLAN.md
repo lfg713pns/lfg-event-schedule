@@ -69,7 +69,7 @@ Admin can pause an event, add an extra event (with its own dates/times), or edit
 3. Other alliance mails (after leader sends the remaining cells and their send times).
 4. Admin page: GitHub login for leader and delegates; special-event table, pause/add/edit events, overrides, content blocks.
 5. DOA Teams page: shows the 5 teams and members; the leader edits team names and members in the admin page.
-6. Site menu and moved-page redirect for the old hive map link.
+6. Site menu and moved-page redirect. Not needed: the pages link to each other and the Hive Map lives in one place.
 
 ## Time views
 
@@ -84,24 +84,25 @@ Admin can pause an event, add an extra event (with its own dates/times), or edit
 - DONE: public repo `lfg713pns/lfg-event-schedule`, branch `main`, root folder, GitHub Pages built.
 - Live URL: https://lfg713pns.github.io/lfg-event-schedule/
 - Pages: `index.html` (schedule), `doa.html` (DOA Teams), `hive-map.html` (Hive Map wrapper with "← Schedule" button), `hive-map-content.html` (map content, loaded in a frame), `admin.html` (Admin).
-- Old hive map link gets a small "moved" page (not built yet).
+- Old hive map link moved page: not needed (decision Dec 23, 2026).
 - App has no server. All rules run in the browser.
 
 ## Build phases
 
 1. Data and rules engine: week/ACE/RSS/Showdown/SV/special events; verify against sheet output for several weeks. DONE (`js/data.js`, `js/rules.js`, `test/rules.test.mjs`).
 2. Schedule page. DONE (`index.html`, `js/app.js`, `css/styles.css`): calendar table like the sheet (offsets, event list day, time, status), My time (default) / Detailed times toggle / timezone dropdown, copy button, RSS and Special Events rows. Rows are the 7 local dates of the chosen timezone and each event sits on its local date row. Highlight: events column = current UTC game day; offsets and time columns = today in the chosen timezone. The top info tags were removed (the table shows the same data). Detailed times toggle puts UTC date-times in the first (offsets) column, like the sheet UTC-times column (e.g. "Dec 21 Mon, 12:30 AM - HM"); it always uses UTC, whatever timezone is selected. The time column keeps simple clock times in the selected timezone.
-3. Sunday mail generator.
-4. Other alliance mails.
+3. Sunday mail generator. DONE by the existing "Copy Schedule" and "Copy Game Events" buttons (no separate page needed).
+4. Other alliance mails. The only left item is WK Assignments (same as Phase 6 WK item).
 5. Admin page with GitHub login. PARTLY DONE: `admin.html` + `js/admin.js` (special-event table: edit, pause, add, delete, rotation, from/to week, note; Weekly events editor: names for HM, Sonic, DOA, Party, DR+Party, Water Wars (mod 3), RSS (mod 4), Showdown (mod 3), Saturday ACE/Off, and the 4 time-slot presets (Standard/DST × ACE/Off) edited day by day; DOA Teams editor; demo save to localStorage in `js/store.js`). GitHub login and save to repo come next (chosen: GitHub login with one-time code + save to repo; repo does not exist yet).
 6. DOA Teams page + Google Sheet content pull (WK assignments). DOA Teams DONE: `doa.html`, `js/doa.js`, `js/doa-page.js` show the 5 teams and the mail text from the sheet formula (`Team <name>:` + members, blank line between teams). The admin page has a separate DOA Teams section to edit team names and members: member rows with edit, add, remove, and drag to move a member to another team, to a scratch Temp area (not saved, not in the mail text), or change the order; save and reset (reset goes back to the last saved list, not the built-in copy); saved lists live in the browser for now (see `js/store.js`). The schedule page has a clear DOA Teams link at the top. WK assignments still open.
-7. Site menu, moved page, hosting and handover notes.
+7. Site menu, moved page, hosting and handover notes. Menu and moved page not needed. Handover notes DONE in `HANDOVER.md`.
 
 ## Open items from the leader
 
 - WK Assignments source spreadsheet: link and the 4 cell references (or publish it to web) when we build Phase 6.
 - Other Alliance Mails cells: park for now. The only remaining mail content is WK Assignments.
 - Admin delegates: they need GitHub accounts. The leader can add them in admin later.
+- Admin saves stay in one browser (localStorage) and do not move to other devices until repo save is built. See `HANDOVER.md`.
 ## Discord reminder link (planning)
 
 Goal: an Admin card that shows one week of calendar events next to the `igel_reminder` bot reminders for `#event-roll-call`.
