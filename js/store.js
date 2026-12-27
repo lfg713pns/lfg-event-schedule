@@ -2,8 +2,8 @@
 // The site reads data.json on page load. Admin saves it back to the repo with the GitHub API.
 // When data.json is missing (or offline), the built-in defaults from data.js / doa.js are used.
 
-import { SPECIAL_EVENTS, WEEKLY_DEFAULT } from "./data.js?v=32";
-import { DEFAULT_DOA_TEAMS } from "./doa.js?v=32";
+import { SPECIAL_EVENTS, WEEKLY_DEFAULT } from "./data.js?v=33";
+import { DEFAULT_DOA_TEAMS } from "./doa.js?v=33";
 
 const DATA_FILE = "data.json";
 const REPO = "lfg713pns/lfg-event-schedule";

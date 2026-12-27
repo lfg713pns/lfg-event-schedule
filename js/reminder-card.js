@@ -1,16 +1,17 @@
 // Admin card: compare calendar-table events with igel_reminder bot reminders.
 // The bridge link and token come from js/bridge-config.js in the repo, so every device uses the same values.
 
-import { getWeek, weekStartUtc, weekIndex } from "./rules.js?v=32";
+import { getWeek, weekStartUtc, weekIndex } from "./rules.js?v=33";
 import {
   loadEvents,
   loadWeekly,
   effectiveWeekly,
   saveWeekly,
   saveWeekOverride,
-} from "./store.js?v=32";
-import { compareWeek, addToWeekly, removeFromWeekly } from "./reminders.js?v=32";
-import { BRIDGE_CONFIG } from "./bridge-config.js?v=32";
+} from "./store.js?v=33";
+import { compareWeek, addToWeekly, removeFromWeekly } from "./reminders.js?v=33";
+import { BRIDGE_CONFIG } from "./bridge-config.js?v=33";
+import { DAY_MS, WEEK_MS } from "./data.js?v=33";
 
 const KIND_LABEL = {
   hm: "HM",
@@ -32,7 +33,6 @@ const state = {
   rules: null,
   fetchedAt: null,
   error: "",
-  weekAnchor: weekStartUtc(Date.now()),
   pending: null, // { key, action: "add" | "remove" }
   message: "",
   messageKind: "ok",
@@ -59,7 +59,7 @@ function fmtUtcDay(ms) {
   return `${DAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 }
 
-// "Dec 21 – Dec 27" for the week (last day is Sunday UTC).
+// "Dec 27 – Jan 2" for a start..end range (last day is end - 1 day, UTC).
 function fmtRange(week) {
   const first = new Date(week.start);
   const last = new Date(week.end - 86400000);
@@ -72,9 +72,41 @@ function bridgeEndpoint(url) {
   return `${text.replace(/\/+$/, "")}/reminders`;
 }
 
-function currentWeek() {
-  const wi = weekIndex(state.weekAnchor);
-  return { week: getWeek(state.weekAnchor, loadEvents(), effectiveWeekly(wi)), wi };
+// Reminder card window: Sunday 00:00 UTC of the current week to next Sunday 00:00 UTC.
+// The Admin card shows today and the next 6 days (Sunday to Saturday UTC).
+function reminderWindow() {
+  const d = new Date();
+  const dayStart = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const start = dayStart - d.getUTCDay() * DAY_MS;
+  return { start, end: start + 7 * DAY_MS };
+}
+
+// The window covers two game weeks (Monday to Sunday UTC): Sunday of the first week
+// and Monday to Saturday of the next week. Each calendar event keeps its own game week.
+function windowWeeks() {
+  const { start, end } = reminderWindow();
+  const events = loadEvents();
+  const firstStart = weekStartUtc(start);
+  const secondStart = firstStart + WEEK_MS;
+  const first = getWeek(firstStart, events, effectiveWeekly(weekIndex(firstStart)));
+  const second = getWeek(secondStart, events, effectiveWeekly(weekIndex(secondStart)));
+  const inWindow = (ev, d) => {
+    if (ev.offsetMinutes == null) return d.utcReset >= start && d.utcReset < end;
+    const t = d.utcReset + ev.offsetMinutes * 60000;
+    return t >= start && t < end;
+  };
+  const days = [...first.days, ...second.days]
+    .map((d) => ({ ...d, events: d.events.filter((ev) => inWindow(ev, d)) }))
+    .filter((d) => d.events.length);
+  const merged = { start, end, days, mode: first.mode, resetMode: first.resetMode, wwName: first.wwName };
+  return { merged, first, second };
+}
+
+// Game week that holds the row's time (for the ACE/Off mode and one-week changes).
+function rowGameWeek(row) {
+  const t = row.calMs ?? row.botMs;
+  const start = weekStartUtc(t);
+  return { week: getWeek(start, loadEvents(), effectiveWeekly(weekIndex(start))), wi: weekIndex(start) };
 }
 
 function rowLabel(row, week) {
@@ -142,7 +174,7 @@ function actionsHtml(row, week) {
 }
 
 function reminderCardHtml() {
-  const { week } = currentWeek();
+  const { merged, first, second } = windowWeeks();
   const settingsNote =
     "The bridge is read-only.";
   const msg = state.message
@@ -157,7 +189,7 @@ function reminderCardHtml() {
   } else if (!state.rules) {
     body += `<p class="muted">${state.url && state.token ? "Press Refresh to load the bot reminders." : "The bridge link and token are not set in js/bridge-config.js."}</p>`;
   } else {
-    const { rows } = compareWeek(week, state.rules);
+    const { rows } = compareWeek(merged, state.rules);
     const count = (s) => rows.filter((r) => r.state === s).length;
     const summary = [
       `${count("matched")} match`,
@@ -171,23 +203,26 @@ function reminderCardHtml() {
       ? `<span class="muted small">Loaded ${esc(new Date(state.fetchedAt).toLocaleTimeString())} from the bot</span>`
       : "";
     body += `
-      <p class="muted small">${esc(fmtRange(week))} (UTC week, ${esc(week.mode)} week) · ${esc(summary)} · ${fetched}</p>
+      <p class="muted small">${esc(fmtRange(merged))} (UTC, Sunday to Saturday) · ${esc(first.mode)} week (${esc(fmtRange(first))}), ${esc(second.mode)} week (${esc(fmtRange(second))}) · ${esc(summary)} · ${fetched}</p>
       ${
         rows.length
           ? `<div class="table-wrap"><table class="cal rem-table">
               <thead><tr><th>Time (UTC)</th><th>Event</th><th>Reminder check</th><th></th></tr></thead>
               <tbody>${rows
                 .map(
-                  (row) => `<tr class="rem-row rem-${row.state}">
+                  (row) => {
+                    const rw = rowGameWeek(row).week;
+                    return `<tr class="rem-row rem-${row.state}">
                     <td>${esc(fmtUtc(row.calMs ?? row.botMs))}</td>
-                    <td>${esc(rowLabel(row, week))}</td>
-                    <td>${statusText(row, week)}</td>
-                    <td>${actionsHtml(row, week)}</td>
-                  </tr>`,
+                    <td>${esc(rowLabel(row, rw))}</td>
+                    <td>${statusText(row, rw)}</td>
+                    <td>${actionsHtml(row, rw)}</td>
+                  </tr>`;
+                  },
                 )
                 .join("")}</tbody>
             </table></div>`
-          : `<p class="muted">No calendar events in this week need a reminder check.</p>`
+          : `<p class="muted">No calendar events in these days need a reminder check.</p>`
       }
     `;
   }
@@ -199,7 +234,7 @@ function reminderCardHtml() {
         <button type="button" id="bridge-refresh-btn"${state.loading ? " disabled" : ""}>Refresh</button>
       </div>
     </div>
-    <p class="muted small">Compare this week of the calendar table with the igel_reminder bot reminders in #event-roll-call. The bot list is the master for reminders. Special events are not checked.     ${esc(settingsNote)}</p>
+    <p class="muted small">Compare today and the next 6 days (Sunday to Saturday UTC) of the calendar table with the igel_reminder bot reminders in #event-roll-call. The bot list is the master for reminders. Special events are not checked. ${esc(settingsNote)}</p>
     ${msg}
     ${body}
   </section>`;
@@ -230,11 +265,11 @@ async function loadReminders() {
   state.error = "";
   state.pending = null;
   rerenderCard();
-  const { week } = currentWeek();
+  const { start, end } = reminderWindow();
   try {
     const target = new URL(bridgeEndpoint(state.url));
-    target.searchParams.set("from", String(Math.floor(week.start / 1000)));
-    target.searchParams.set("to", String(Math.floor(week.end / 1000)));
+    target.searchParams.set("from", String(Math.floor(start / 1000)));
+    target.searchParams.set("to", String(Math.floor(end / 1000)));
     const res = await fetch(target.toString(), {
       headers: { Authorization: `Bearer ${state.token}`, Accept: "application/json" },
       cache: "no-store",
@@ -255,15 +290,15 @@ async function loadReminders() {
 
 function findRow(key) {
   if (!state.rules) return null;
-  const { week } = currentWeek();
-  return compareWeek(week, state.rules).rows.find((r) => r.key === key) || null;
+  const { merged } = windowWeeks();
+  return compareWeek(merged, state.rules).rows.find((r) => r.key === key) || null;
 }
 
 async function applyChoice(key, action, choice) {
   state.pending = null;
   const row = findRow(key);
   if (!row) return;
-  const { week, wi } = currentWeek();
+  const { week, wi } = rowGameWeek(row);
   const isAdd = action === "add";
   if (isAdd && !["hm", "sonic", "doa", "dr", "ww"].includes(row.kind)) {
     state.message = "This reminder has no known event type in the keyword map. Add it to the calendar by hand.";

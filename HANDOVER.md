@@ -24,7 +24,9 @@ Pages:
 2. Use **Copy Schedule** or **Copy Game Events** to get text for Discord.
 3. On Sunday, open **Admin**:
    - Enter the password. Tick **Keep me unlocked on this device** to skip it next time.
-   - Open the **Discord reminders** card. It compares the calendar with the bot reminders.
+   - Open the **Discord reminders** card. It compares the calendar with the bot reminders
+     for today and the next 6 days (Sunday to Saturday UTC). On Sunday (UTC) it shows
+     the coming week.
    - For a row that differs, press **Add to calendar** or **Remove from calendar**.
      Then pick **This week only** or **All future weeks**.
    - Change reminders in Discord by hand. The bot list is the master.
@@ -95,7 +97,7 @@ so the risk is low. To rotate the token:
 
 1. Edit the files in this repo.
 2. If you changed any JS or CSS file, raise the version tag on every page and import
-   (currently `?v=31` → `?v=32`). This makes browsers load the new files.
+   (currently `?v=32` → `?v=33`). This makes browsers load the new files.
 3. Run `npm test`. All tests must pass.
 4. Commit and push to `main`.
 5. Wait about 1–2 minutes. GitHub Pages builds on its own.
